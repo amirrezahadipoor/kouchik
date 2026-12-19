@@ -1,5 +1,7 @@
 # کوچیک · Kuchik
 
+[![Android APK](https://github.com/amirrezahadipoor/kouchik/actions/workflows/android.yml/badge.svg)](https://github.com/amirrezahadipoor/kouchik/actions/workflows/android.yml)
+
 کاهش‌دهندهٔ حجم عکس و ویدیو، کاملاً آفلاین، با رابط فارسی و Material 3 Expressive.
 
 > هر کاری که این اپ می‌کند روی گوشی خودت انجام می‌شود. هیچ مجوز اینترنتی وجود ندارد، هیچ آنالیتیکی نصب نیست و `allowBackup=false` است — یعنی داده‌ای برای ترک کردن دستگاه وجود ندارد.
@@ -29,13 +31,43 @@ AGP 9.5.3 · Kotlin 2.5.0 · Compose BOM 2026.12.00 (Material3 1.5.0) · Media3 
 
 `compileSdk 37` · `targetSdk 37` · `minSdk 26`
 
-## ساخت
+## گرفتن APK امضاشده از گیت‌هاب
+
+هر push روی `main` (یا اجرای دستی) یک APK **امضاشده** می‌سازد:
+
+1. تب **Actions** → ورک‌فلو **Android**
+2. آخرین اجرای سبز → پایین صفحه → **Artifacts** → `kuchik-apk-<sha>-release`
+3. فایل داخل zip: `app-release.apk` (همراه `mapping.txt` برای تحلیل کرش‌ها)
+
+خودِ ورک‌فلو با `apksigner verify` امضا را تأیید می‌کند و اگر تأیید نشود شکست می‌خورد؛
+یعنی artifactی که دانلود می‌کنید قطعاً امضاشده است.
+
+## ساخت محلی
 
 ```bash
-export ANDROID_HOME=$HOME/.cache/android-sdk
-./gradlew :app:assembleDebug
+export ANDROID_HOME=$HOME/.cache/android-sdk   # یا مسیر SDK خودتان
 ./gradlew :core:model:testDebugUnitTest
+./gradlew :app:assembleDebug          # debug
+./gradlew :app:assembleRelease        # امضاشده اگر keystore.properties باشد
 ```
+
+## امضا و کلید
+
+| کجا | چه چیزی |
+|---|---|
+| `keystore.properties` (لوکال، **در گیت نیست**) | مسیر و رمز keystore برای بیلد لوکال |
+| `keys/kuchik-release.jks` (لوکال، **در گیت نیست**) | کلید اصلی؛ تنها نسخهٔ قابل بازیابی |
+| GitHub → Secrets | `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_PASSWORD`, `KEY_ALIAS` |
+
+Secretها در GitHub رمزنگاری‌شده‌اند: در مخزن عمومی فقط نامشان دیده می‌شود، مقدارشان حتی
+برای مدیر مخزن قابل خواندن نیست و در لاگ اجراها ماسک می‌شود. کلید تازه:
+
+```bash
+./tools/make-keystore.sh        # می‌سازد و چهار مقدار secret را چاپ می‌کند
+```
+
+> اگر `keys/kuchik-release.jks` را گم کنید، دیگر نمی‌توانید برای همان `applicationId`
+> آپدیت منتشر کنید. یک کپی در password manager بگذارید.
 
 ## سلامت پروژه — چیزهایی که عمداً انجام شده‌اند
 

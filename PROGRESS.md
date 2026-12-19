@@ -291,3 +291,47 @@
 - [x] `README.md` (نقشهٔ ماژول‌ها، نسخه‌ها، دستور ساخت، فهرست «چیزهایی که عمداً انجام شده»)، `QA.md` (چک‌لیست ۸ بخشی تست دستی روی دستگاه).
 
 - اعتبارسنجی: `:app:compileDebugKotlin` + `:app:processDebugMainManifest` **BUILD SUCCESSFUL**؛ `:core:model:testDebugUnitTest` **BUILD SUCCESSFUL** (۱۵/۱۵)؛ ۶ مجوز؛ ۲۰۴ رشته با هم‌ارزی کامل fa/en؛ هیچ `fallbackToDestructiveMigration(` در کد نیست.
+
+## مرحله ۱۸ — انتشار در گیت‌هاب، بیلد خودکار و امضای امن + بازبینی ریسپانسیو ✅
+
+### الف) ریسپانسیو بودن (درخواست: «همهٔ سایزهای گوشی، هیچ تداخلی»)
+
+نقطهٔ شروع صادقانه: `ProvideWindowSize` در پروژه بود ولی عملاً فقط `screenPadding()` را
+عوض می‌کرد؛ چیدمان‌ها در عرض کم یا فونت بزرگ **می‌شکستند**. کارهایی که انجام شد:
+
+- [x] `design/Responsive.kt` — `AdaptiveRow` + `BadgeRow`: تعداد ستون‌ها از **عرض اندازه‌گیری‌شده** حساب می‌شود و ردیف آخر با Spacerهای وزنی هم‌عرض می‌ماند. سه کارت کنار هم در ۳۲۰dp تبدیل به سه نوار ۷۸dp نمی‌شود، می‌شود دو ردیف.
+- [x] `SegmentedChoice` بازنویسی شد: برچسب‌ها با `TextMeasurer` **واقعاً اندازه‌گیری** می‌شوند و کنترل به دو ستون (یا یک ستون) تا می‌خورد تا وقتی که دیگر جا نشوند. «نهایت فشرده‌سازی» دیگر هیچ‌وقت به «نهایت فش…» تبدیل نمی‌شود.
+- [x] `ImageScreen`: پیش‌نمایش ۳۲۰dp ثابت → ۴۰٪ ارتفاع پنجره با کف/سقف ۱۶۰..۴۲۰dp (در لنداسکیپ و تبلت هم درست).
+- [x] `PillSlider`: ارتفاع با فونت سیستم رشد می‌کند (`56dp × fontScale` با کف ۶۴dp) تا برچسب داخل دستگیره در ۲× بریده نشود.
+- [x] `imePadding()` در دو صفحه‌ای که `OutlinedTextField` دارند (عکس، پریست) — با edge-to-edge و `adjustResize`، بدون این، کیبورد روی فیلد می‌افتد.
+- [x] `ResultBadge` (برچسب ۲ خط + ellipsis)، `KuchikHeader` (تیتر ۲ خط)، `RecentRow` داشبورد (ستون‌های وزنی ۱:۲ + `textAlign End`) — سه جای دیگر که متن بلند فارسی می‌توانست بیرون بزند.
+- [x] بررسی سیستماتیک: همهٔ ۹ صفحه `verticalScroll`/`LazyColumn` دارند، همه `statusBarsPadding` + `navigationBarsPadding`، هیچ `width/height` ثابت بالای ۱۰۰dp باقی نمانده.
+
+### ب) گیت‌هاب
+
+- [x] مخزن `amirrezahadipoor/kouchik` (public)، شاخهٔ `main`، ۱۸۱ فایل، ۲٫۳ مگابایت — بدون `build/`، بدون کلید.
+- [x] `.gitignore` صریح: `keys/`, `*.jks`, `keystore.properties`, `local.properties`, `build/`.
+- [x] Gradle wrapper تولید شد (`gradlew` + `gradle-wrapper.jar` + `distributionUrl`) تا CI به گریدل نصب‌شدهٔ ماشین وابسته نباشد.
+
+### ج) ورک‌فلوی بیلد (`.github/workflows/android.yml`)
+
+JDK 21 → `platforms;android-37.2` → کش گریدل → **تست واحد** → بازسازی keystore از Secret → `assembleRelease` (R8 + shrink) → **`apksigner verify`** → آپلود artifact (۳۰ روز).
+
+- [x] اگر `KEYSTORE_BASE64` نباشد، ورک‌فلو **عمداً fail می‌شود** تا هیچ‌وقت APK بدون امضا منتشر نشود.
+- [x] artifact: `kuchik-apk-<sha>-release` ≈ ۶٫۴ مگابایت، شامل `app-release.apk` و `mapping.txt`.
+
+### د) کلید امضا
+
+- [x] RSA 4096، PKCS12، اعتبار تا ۲۰۵۶-۱۲-۱۱، alias `kuchik`، SHA-256 `CE:E1:09:…:48:79`.
+- [x] کلید در ورک‌اسپیس لوکال (`keys/kuchik-release.jks` + `keys/KEYSTORE-INFO.txt`) — **در گیت نیست**.
+- [x] در گیت‌هاب فقط به‌صورت Secret رمزنگاری‌شده: `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_PASSWORD`, `KEY_ALIAS`.
+- [x] `tools/make-keystore.sh` برای ساختن کلید جایگزین + چاپ چهار مقدار secret.
+
+### ه) باگ‌هایی که همین انتشار لو داد
+
+1. **`baseline-prof.txt` نامعتبر بود**: خطوط `HSPLandroidx/…` — قاعدهٔ کلاس فقط پرچم `L` را قبول می‌کند، نه `H`/`S`/`P`. بیلد release با `expandReleaseArtProfileWildcards` می‌شکست (بیلد debug آن را نشان نمی‌داد). حالا `Landroidx/…`.
+2. **`platforms;android-37` وجود ندارد**: پروژه با `compileSdkMinor = 2` روی `platforms;android-37.2` بیلد می‌شود؛ ورک‌فلو اول با نام اشتباه fail شد.
+3. **newline در ورودی `packages`**: `setup-android` فاصله را جدا می‌کند نه خط جدید؛ نام بسته با `\n` به `sdkmanager` می‌رفت.
+4. **R8 و Workerها**: قاعدهٔ اختصاصی فقط دو Worker را نگه می‌داشت؛ حالا `-keep class * extends androidx.work.ListenableWorker/CoroutineWorker` تا Worker تازه هم بعد از minify زنده بماند.
+
+- اعتبارسنجی: اجرای گیت‌هاب **success** — تست واحد، بیلد، و `apksigner verify` با اثر انگشت مطابق کلید لوکال (v2/v3 true)؛ `:app:compileDebugKotlin` هم لوکال سبز.
