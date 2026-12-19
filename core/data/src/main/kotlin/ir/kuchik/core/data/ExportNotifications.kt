@@ -125,6 +125,22 @@ class ExportNotifications(context: Context) {
         NotificationManagerCompat.from(context).notify(DONE_ID, builder.build())
     }
 
+    /** «کاری لازم نبود» - a calm, non-alarming note, never an error. */
+    fun keptOriginalTitle(text: String) {
+        clearProgress()
+        if (!canNotify()) return
+        NotificationManagerCompat.from(context).notify(
+            DONE_ID,
+            NotificationCompat.Builder(context, CHANNEL_DONE)
+                .setSmallIcon(R.drawable.ic_notification)
+                .setContentTitle(text)
+                .setContentText(lc.getString(R.string.kept_original_text))
+                .setAutoCancel(true)
+                .setPriority(NotificationCompat.PRIORITY_LOW)
+                .build(),
+        )
+    }
+
     fun clearProgress() = NotificationManagerCompat.from(context).cancel(PROGRESS_ID)
 
     fun shareIntent(uri: Uri, mime: String): PendingIntent? {

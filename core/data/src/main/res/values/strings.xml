@@ -22,4 +22,10 @@
     <string name="export_done_text_kb">%1$s KB saved</string>
     <string name="eta_minutes">%1$s min %2$s s</string>
     <string name="eta_seconds">%1$s s</string>
+    <string name="export_kept_title">Nothing to squeeze</string>
+    <string name="kept_original_text">This file is already smaller than anything we could honestly make. The original was kept.</string>
+    <string name="reason_already_optimal">This file is already small enough</string>
+    <string name="reason_not_smaller">Compressing would not make it smaller</string>
+    <string name="reason_animated">Animated images keep their animation, so they stay as they are</string>
+    <string name="queue_kept">Original kept</string>
 </resources>

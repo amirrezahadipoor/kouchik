@@ -175,6 +175,7 @@ fun KuchikTheme(
     content: @Composable () -> Unit,
 ) {
     val scheme = rememberKuchikScheme(mode, dynamicColor)
+    val typography = kuchikTypography()
     val reduceMotion = rememberReduceMotion()
     val haptics = rememberKuchikHaptics()
     val dark = scheme.surface.luminance() < 0.4f
@@ -193,7 +194,7 @@ fun KuchikTheme(
         MaterialExpressiveTheme(
             colorScheme = scheme,
             motionScheme = MotionScheme.expressive(),
-            typography = KuchikTypography,
+            typography = typography,
             shapes = KuchikShapes,
             content = content,
         )

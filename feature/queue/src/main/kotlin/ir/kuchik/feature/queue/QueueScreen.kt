@@ -171,6 +171,18 @@ private fun JobCard(
                 )
             }
 
+            is JobState.Skipped -> Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                ResultBadge(
+                    label = stringResource(R.string.queue_kept),
+                    value = formatters.bytes(current.bytes),
+                )
+                Text(
+                    text = stringResource(current.reason.messageRes()),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSurfaceVariant,
+                )
+            }
+
             is JobState.Failed -> ErrorNote(
                 message = stringResource(current.reason.messageRes()),
                 hint = if (current.reason.suggestSafer()) {

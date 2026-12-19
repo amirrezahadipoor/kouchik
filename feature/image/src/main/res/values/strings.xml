@@ -38,4 +38,7 @@
     <string name="corner_bottom_end">Bottom end</string>
     <string name="image_missing_title">No photo</string>
     <string name="image_missing_body">Pick a photo from the home screen to start.</string>
+    <string name="image_target">Size cap</string>
+    <string name="image_target_none">No cap</string>
+    <string name="image_no_gain">This photo is already smaller than that; the original would be kept.</string>
 </resources>

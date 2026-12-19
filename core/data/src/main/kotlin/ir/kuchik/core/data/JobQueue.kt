@@ -10,9 +10,11 @@ import ir.kuchik.core.data.store.MediaStoreSaver
 import ir.kuchik.core.data.store.NamingContext
 import ir.kuchik.core.data.store.NamingPattern
 import ir.kuchik.core.media.ImageEngine
+import ir.kuchik.core.media.ImageResult
 import ir.kuchik.core.media.MediaBytes
 import ir.kuchik.core.media.ThermalMonitor
 import ir.kuchik.core.media.toReason
+import ir.kuchik.core.model.ImagePlan
 import ir.kuchik.core.model.ImgFormat
 import ir.kuchik.core.model.JobPriority
 import ir.kuchik.core.model.JobState
@@ -167,20 +169,39 @@ class JobQueue(
         try {
             setLive(id, 0f)
             repo.markProgress(id, 0.02f)
-            output.outputStream().buffered().use { stream ->
+            val result = output.outputStream().buffered().use { stream ->
                 images.compress(job.uri, params, stream) { progress -> setLive(id, progress) }
             }
-            val name = NamingPattern.format(
-                pattern = NamingPattern.DEFAULT,
-                context = NamingContext(
-                    originalName = NamingPattern.baseName(context, job.uri),
-                    index = 0,
-                    preset = presetName,
-                ),
-                extension = params.format.extension,
-            )
-            val saved = saver.save(output, name, params.format.mime, isVideo = false)
-            repo.markDone(id, saved.uri, before, saved.sizeBytes, System.currentTimeMillis() - startedAt)
+            when (result) {
+                is ImageResult.Skipped -> {
+                    repo.markSkipped(id, result.bytes.takeIf { it > 0 } ?: before, result.reason)
+                    return
+                }
+
+                is ImageResult.Written -> {
+                    // The product promise: a compressed file is never bigger than
+                    // the original. When the encode could not beat it, we keep the
+                    // original and say why instead of shipping a worse file.
+                    val forced = params.crop != null || params.rotation != 0 || params.watermark != null
+                    if (ImagePlan.shouldKeepOriginal(before, result.bytes, forced)) {
+                        repo.markSkipped(id, before, Reason.NOT_SMALLER)
+                        return
+                    }
+                    // The name follows what was really encoded, not what was asked
+                    // for: HEIC falls back to JPEG and WebP-lossless to PNG (P0-9).
+                    val name = NamingPattern.format(
+                        pattern = NamingPattern.DEFAULT,
+                        context = NamingContext(
+                            originalName = NamingPattern.baseName(context, job.uri),
+                            index = 0,
+                            preset = presetName,
+                        ),
+                        extension = result.format.extension,
+                    )
+                    val saved = saver.save(output, name, result.format.mime, isVideo = false)
+                    repo.markDone(id, saved.uri, before, saved.sizeBytes, System.currentTimeMillis() - startedAt)
+                }
+            }
         } catch (cancel: CancellationException) {
             repo.markFailed(id, Reason.CANCELLED)
             throw cancel

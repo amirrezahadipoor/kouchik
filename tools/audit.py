@@ -146,6 +146,8 @@ def rule_manifest():
         'POST_NOTIFICATIONS', 'FOREGROUND_SERVICE', 'FOREGROUND_SERVICE_MEDIA_PROCESSING',
         'FOREGROUND_SERVICE_DATA_SYNC', 'RECEIVE_BOOT_COMPLETED', 'WAKE_LOCK',
         'INTERNET', 'ACCESS_NETWORK_STATE',
+        # Android 8/9 only, capped with maxSdkVersion="28" (P0-12).
+        'WRITE_EXTERNAL_STORAGE',
     }
     for p in perms:
         if p not in allowed:

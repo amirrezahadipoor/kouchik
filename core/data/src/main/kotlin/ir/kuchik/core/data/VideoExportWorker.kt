@@ -13,6 +13,7 @@ import ir.kuchik.core.media.hasRoomFor
 import ir.kuchik.core.media.MediaBytes
 import ir.kuchik.core.media.toReason
 import ir.kuchik.core.model.Params
+import ir.kuchik.core.model.VideoPlan
 import ir.kuchik.core.model.Reason
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
@@ -46,6 +47,16 @@ class VideoExportWorker(
             return Result.failure()
         }
 
+        // Cheapest correct answer first: some clips are already smaller than
+        // anything we could honestly produce. Say so instead of re-encoding for
+        // 40 seconds and handing back a bigger file (P0-1).
+        val info = runCatching { engine.probe(job.uri) }.getOrNull()
+        if (info != null && VideoPlan.alreadySmall(info, params)) {
+            repo.markSkipped(job.id, info.bytes, Reason.ALREADY_OPTIMAL)
+            notifier.keptOriginalTitle(applicationContext.getString(R.string.export_kept_title))
+            return Result.success()
+        }
+
         var lastUpdate = 0L
         return try {
             setForeground(foreground(title, null, null))
@@ -64,6 +75,12 @@ class VideoExportWorker(
                 if (MediaGraph.thermal.isCritical) throw ThermalPause()
             }
             val before = MediaBytes.of(applicationContext, job.uri)
+            // Same promise for video: never hand back something bigger.
+            if (before > 0 && output.length() >= (before * KEEP_MARGIN).toLong()) {
+                repo.markSkipped(job.id, before, Reason.NOT_SMALLER)
+                notifier.keptOriginalTitle(applicationContext.getString(R.string.export_kept_title))
+                return Result.success()
+            }
             val name = NamingPattern.format(
                 pattern = NamingPattern.DEFAULT,
                 context = NamingContext(
@@ -140,6 +157,7 @@ class VideoExportWorker(
 
     companion object {
         const val KEY_JOB_ID = "job_id"
+        private const val KEEP_MARGIN = 0.98
         private const val PROGRESS_INTERVAL_MS = 500L
     }
 }

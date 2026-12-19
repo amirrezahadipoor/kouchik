@@ -1,27 +1,112 @@
 package ir.kuchik.core.model
 
+/**
+ * Raw, input-independent part of a preset.
+ *
+ * A preset says *what the user wants* (how aggressive, which target app), never
+ * absolute pixels or bitrates: those live in [VideoPlan] / [ImagePlan] and are
+ * derived from the actual source file. A 480p clip stays 480p, a 4K clip becomes
+ * 1080p, and nothing is ever upscaled.
+ */
+data class PresetSpec(
+    val id: String,
+    val tier: QualityTier,
+    /** Image defaults; [Params.Image.targetBytes] is set from [imageTargetBytes]. */
+    val image: Params.Image,
+    val imageTargetBytes: Long? = null,
+    /** Target short side in pixels, null = keep the source resolution. */
+    val videoShortSide: Int? = null,
+    /** Fixed bits/s, null = derived from resolution + codec + tier. */
+    val videoKbps: Int? = null,
+    val videoFpsCap: Int? = null,
+    val videoAudio: AudioMode = AudioMode.KEEP,
+    val videoTargetBytes: Long? = null,
+)
+
 object Presets {
 
-    fun image(id: String): Params.Image = when (id) {
-        PresetId.HIGH -> Params.Image(format = ImgFormat.WEBP_LOSSY, quality = 92)
-        PresetId.SMALLEST -> Params.Image(format = ImgFormat.WEBP_LOSSY, quality = 60, maxSide = 1600)
-        PresetId.MESSENGER -> Params.Image(quality = 86, maxSide = 1920, targetBytes = 8_000_000)
-        PresetId.EMAIL -> Params.Image(quality = 78, maxSide = 1600, targetBytes = 1_500_000)
-        PresetId.WEB -> Params.Image(quality = 74, maxSide = 1600, targetBytes = 400_000)
-        else -> Params.Image(format = ImgFormat.WEBP_LOSSY, quality = 82, maxSide = 2560)
+    /**
+     * The id strings are stored in settings and in saved custom presets, so they
+     * must never change; only their meaning may improve.
+     */
+    fun spec(id: String): PresetSpec = when (id) {
+        PresetId.HIGH -> PresetSpec(
+            id = PresetId.HIGH,
+            tier = QualityTier.HIGH,
+            image = Params.Image(format = ImgFormat.JPEG, quality = 92),
+            videoShortSide = null,
+            videoAudio = AudioMode.AAC_128,
+        )
+
+        PresetId.SMALLEST -> PresetSpec(
+            id = PresetId.SMALLEST,
+            tier = QualityTier.SMALLEST,
+            image = Params.Image(format = ImgFormat.JPEG, quality = 68, maxSide = 1600),
+            videoShortSide = 480,
+            videoKbps = 900,
+            videoFpsCap = 24,
+            videoAudio = AudioMode.AAC_64,
+        )
+
+        PresetId.MESSENGER -> PresetSpec(
+            id = PresetId.MESSENGER,
+            tier = QualityTier.BALANCED,
+            image = Params.Image(format = ImgFormat.JPEG, quality = 86, maxSide = 1920),
+            imageTargetBytes = 8_000_000,
+            videoShortSide = 720,
+            videoFpsCap = 30,
+            videoAudio = AudioMode.AAC_96,
+            videoTargetBytes = 60_000_000,
+        )
+
+        PresetId.EMAIL -> PresetSpec(
+            id = PresetId.EMAIL,
+            tier = QualityTier.BALANCED,
+            image = Params.Image(format = ImgFormat.JPEG, quality = 78, maxSide = 1600),
+            imageTargetBytes = 1_500_000,
+            videoShortSide = 480,
+            videoKbps = 700,
+            videoFpsCap = 24,
+            videoAudio = AudioMode.AAC_64,
+            videoTargetBytes = 10_000_000,
+        )
+
+        PresetId.WEB -> PresetSpec(
+            id = PresetId.WEB,
+            tier = QualityTier.SMALLEST,
+            image = Params.Image(format = ImgFormat.JPEG, quality = 74, maxSide = 1600),
+            imageTargetBytes = 400_000,
+            videoShortSide = 720,
+            videoKbps = 1_200,
+            videoFpsCap = 24,
+            videoAudio = AudioMode.AAC_96,
+        )
+
+        else -> PresetSpec(
+            id = PresetId.BALANCED,
+            tier = QualityTier.BALANCED,
+            image = Params.Image(format = ImgFormat.JPEG, quality = 82),
+            videoShortSide = 1080,
+            videoAudio = AudioMode.AAC_96,
+        )
     }
 
-    fun video(id: String): Params.Video = when (id) {
-        PresetId.HIGH -> Params.Video(codec = VidCodec.H264, audio = AudioMode.AAC_128)
-        PresetId.SMALLEST -> Params.Video(height = 480, videoKbps = 1_200, fps = 24, audio = AudioMode.AAC_64)
-        PresetId.MESSENGER -> Params.Video(
-            height = 720, videoKbps = 2_200, audio = AudioMode.AAC_96, targetBytes = 60_000_000,
+    fun image(id: String): Params.Image {
+        val spec = spec(id)
+        return spec.image.copy(targetBytes = spec.imageTargetBytes)
+    }
+
+    fun video(id: String): Params.Video {
+        val spec = spec(id)
+        return Params.Video(
+            codec = VidCodec.H264,
+            height = spec.videoShortSide,
+            videoKbps = spec.videoKbps,
+            targetBytes = spec.videoTargetBytes,
+            fps = spec.videoFpsCap,
+            audio = spec.videoAudio,
+            tier = spec.tier,
         )
-        PresetId.EMAIL -> Params.Video(
-            height = 480, videoKbps = 800, audio = AudioMode.AAC_64, targetBytes = 10_000_000,
-        )
-        PresetId.WEB -> Params.Video(height = 720, videoKbps = 1_600, audio = AudioMode.AAC_96)
-        else -> Params.Video(height = 1080, videoKbps = 4_000, audio = AudioMode.AAC_96)
     }
 
     val primary: List<String> = listOf(PresetId.HIGH, PresetId.BALANCED, PresetId.SMALLEST)
@@ -31,12 +116,14 @@ object Presets {
 
 object AutoShrink {
 
-    private const val IMAGE_BYTES = 250_000L
-    private const val IMAGE_LONG_SIDE = 1920
-    private const val VIDEO_BYTES = 2_000_000L
-    private const val VIDEO_HEIGHT = 720
+    private const val IMAGE_BYTES = 150_000L
+    private const val IMAGE_LONG_SIDE = 1600
+    private const val VIDEO_BYTES = 1_500_000L
+    private const val VIDEO_SHORT_SIDE = 720
 
-    fun skipImage(bytes: Long, longSide: Int): Boolean = bytes <= IMAGE_BYTES && longSide <= IMAGE_LONG_SIDE
+    fun skipImage(bytes: Long, longSide: Int): Boolean =
+        bytes in 1..IMAGE_BYTES && longSide <= IMAGE_LONG_SIDE
 
-    fun skipVideo(bytes: Long, height: Int): Boolean = bytes <= VIDEO_BYTES && height <= VIDEO_HEIGHT
+    fun skipVideo(bytes: Long, shortSide: Int): Boolean =
+        bytes in 1..VIDEO_BYTES && shortSide <= VIDEO_SHORT_SIDE
 }

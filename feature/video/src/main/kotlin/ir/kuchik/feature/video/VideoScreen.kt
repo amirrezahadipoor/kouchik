@@ -19,6 +19,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -68,8 +69,19 @@ fun VideoScreen(uri: String, onBack: () -> Unit, onDone: (String) -> Unit = {}) 
     val info = state.info
     val formatters = rememberFormatters()
     val codecLabels = VID_CODECS.associateWith { stringResource(codecLabel(it)) }
-    val heightLabels = HEIGHTS.associateWith { formatters.digits("$it p") }
+    // Candidates are capped by the real file: a 480p clip is never offered (or
+    // produced at) 1080p, and the source resolution is always available (P0-2).
+    val heights = remember(info?.shortSide) {
+        val source = info?.shortSide ?: 1080
+        val options = listOf(source) + HEIGHTS.filter { it < source }
+        options.distinct()
+    }
+    val originalLabel = stringResource(R.string.video_resolution_source)
+    val heightLabels = heights.associateWith { height ->
+        if (height == info?.shortSide) originalLabel else formatters.digits("$height p")
+    }
     val audioLabels = AUDIO_MODES.associateWith { stringResource(audioLabel(it)) }
+    val noCap = stringResource(R.string.video_target_none)
     val askNotifications = rememberNotificationPermission()
 
     LaunchedEffect(state.resultIds) {
@@ -95,6 +107,28 @@ fun VideoScreen(uri: String, onBack: () -> Unit, onDone: (String) -> Unit = {}) 
             Badge(label = stringResource(R.string.video_duration), value = info?.let { formatters.duration(it.durationMs) } ?: "—"),
         )
 
+        if (state.tooSmall) {
+            SoftCard {
+                Text(
+                    text = stringResource(R.string.video_already_small),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                Text(
+                    text = stringResource(R.string.video_already_small_body),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+
+        SectionTitle(R.string.video_target)
+        SegmentedChoice(
+            options = TARGETS,
+            selected = state.targetBytes,
+            onSelect = { viewModel.onIntent(VideoViewModel.Intent.TargetBytes(it)) },
+            label = { target -> if (target == null) noCap else targetLabel(target, formatters) },
+        )
+
         if (state.pro) {
             SectionTitle(R.string.video_codec)
             SegmentedChoice(
@@ -105,22 +139,34 @@ fun VideoScreen(uri: String, onBack: () -> Unit, onDone: (String) -> Unit = {}) 
             )
             SectionTitle(R.string.video_resolution)
             SegmentedChoice(
-                options = HEIGHTS,
-                selected = state.height,
+                options = heights,
+                selected = state.height ?: info?.shortSide ?: heights.first(),
                 onSelect = { viewModel.onIntent(VideoViewModel.Intent.Height(it)) },
                 label = { heightLabels.getValue(it) },
             )
             SoftCard {
+                // "خودکار" means: derived from this file's resolution, codec and
+                // preset - so the number is never a four-megabit guess (P0-4).
+                val shownKbps = state.kbps ?: state.derivedKbps
                 Text(
-                    text = stringResource(R.string.video_bitrate, formatters.count(state.kbps)),
+                    text = if (state.kbps == null) {
+                        stringResource(R.string.video_bitrate_auto, formatters.count(shownKbps))
+                    } else {
+                        stringResource(R.string.video_bitrate, formatters.count(shownKbps))
+                    },
                     style = MaterialTheme.typography.titleMedium,
                 )
                 PillSlider(
-                    value = state.kbps.toFloat(),
+                    value = shownKbps.toFloat().coerceIn(300f, 24_000f),
                     onValueChange = { viewModel.onIntent(VideoViewModel.Intent.Bitrate(it.roundToInt())) },
-                    valueRange = 600f..12_000f,
+                    valueRange = 300f..24_000f,
                     label = { formatters.digits("${(it / 1000f).roundToInt()} Mbps") },
                 )
+                if (state.kbps != null) {
+                    TextButton(onClick = { viewModel.onIntent(VideoViewModel.Intent.Bitrate(null)) }) {
+                        Text(stringResource(R.string.video_bitrate_reset))
+                    }
+                }
             }
             SectionTitle(R.string.video_audio)
             SegmentedChoice(
@@ -207,5 +253,9 @@ private fun audioLabel(mode: AudioMode): Int = when (mode) {
 }
 
 private val VID_CODECS = listOf(VidCodec.H264, VidCodec.HEVC)
-private val HEIGHTS = listOf(480, 720, 1080)
+private val HEIGHTS = listOf(1080, 720, 480)
+private val TARGETS = listOf<Long?>(null, 10_000_000L, 25_000_000L, 50_000_000L)
+
+private fun targetLabel(bytes: Long, formatters: ir.kuchik.design.Formatters): String =
+    formatters.digits("${bytes / 1_000_000} MB")
 private val AUDIO_MODES = listOf(AudioMode.KEEP, AudioMode.AAC_64, AudioMode.AAC_96, AudioMode.REMOVE)

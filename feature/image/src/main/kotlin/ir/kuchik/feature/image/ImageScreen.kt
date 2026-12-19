@@ -77,6 +77,7 @@ fun ImageScreen(uri: String, onBack: () -> Unit, onDone: (String) -> Unit = {}) 
     val viewModel: ImageViewModel = viewModel(factory = ImageViewModel.factory(context, uri))
     val state by viewModel.state.collectAsStateWithLifecycle()
     val presetLabels = Presets.primary.associateWith { stringResource(presetLabel(it)) }
+    val noCap = stringResource(R.string.image_target_none)
     val askNotifications = rememberNotificationPermission()
     val info = state.info
     val formatters = rememberFormatters()
@@ -126,6 +127,21 @@ fun ImageScreen(uri: String, onBack: () -> Unit, onDone: (String) -> Unit = {}) 
             label = { presetLabels.getValue(it) },
         )
 
+        Text(text = stringResource(R.string.image_target), style = MaterialTheme.typography.titleMedium)
+        SegmentedChoice(
+            options = TARGETS,
+            selected = state.targetBytes,
+            onSelect = { viewModel.onIntent(ImageViewModel.Intent.TargetBytes(it)) },
+            label = { target -> if (target == null) noCap else targetLabel(target, formatters) },
+        )
+        if (viewModel.willKeepOriginal()) {
+            Text(
+                text = stringResource(R.string.image_no_gain),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+
         Text(
             text = stringResource(R.string.image_quality, formatters.count(state.quality)),
             style = MaterialTheme.typography.titleMedium,
@@ -133,8 +149,10 @@ fun ImageScreen(uri: String, onBack: () -> Unit, onDone: (String) -> Unit = {}) 
         PillSlider(
             value = state.quality.toFloat(),
             onValueChange = { viewModel.onIntent(ImageViewModel.Intent.Quality(it.roundToInt())) },
-            valueRange = 40f..100f,
-            steps = 59,
+            // Never below the quality floor: below ~55 faces and Persian text
+            // show blocking, so we shrink pixels instead (P0-6).
+            valueRange = 55f..100f,
+            steps = 44,
             contentDescription = stringResource(R.string.image_quality_label),
             label = { formatters.count(it.roundToInt()) },
         )
@@ -233,7 +251,16 @@ private fun presetLabel(id: String): Int = when (id) {
     else -> R.string.preset_balanced
 }
 
-private val FORMATS = listOf(ImgFormat.WEBP_LOSSY, ImgFormat.JPEG, ImgFormat.WEBP_LOSSLESS, ImgFormat.PNG)
+private val TARGETS = listOf<Long?>(null, 300_000L, 500_000L, 1_000_000L, 2_000_000L)
+
+private fun targetLabel(bytes: Long, formatters: ir.kuchik.design.Formatters): String =
+    if (bytes >= 1_000_000L) {
+        formatters.digits("${bytes / 1_000_000} MB")
+    } else {
+        formatters.digits("${bytes / 1_000} KB")
+    }
+
+private val FORMATS = listOf(ImgFormat.JPEG, ImgFormat.WEBP_LOSSY, ImgFormat.WEBP_LOSSLESS, ImgFormat.PNG)
 private val EXIF_POLICIES = listOf(ExifPolicy.STRIP_GPS, ExifPolicy.STRIP_ALL, ExifPolicy.KEEP_ALL)
 private val CORNERS = listOf(Corner.BOTTOM_END, Corner.BOTTOM_START, Corner.TOP_END, Corner.TOP_START)
 

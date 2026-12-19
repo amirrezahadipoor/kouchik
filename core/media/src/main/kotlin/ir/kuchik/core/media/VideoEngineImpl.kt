@@ -17,6 +17,7 @@ import androidx.media3.transformer.VideoEncoderSettings
 import ir.kuchik.core.model.AudioMode
 import ir.kuchik.core.model.Job
 import ir.kuchik.core.model.Params
+import ir.kuchik.core.model.VideoPlan
 import ir.kuchik.core.model.VidCodec
 import ir.kuchik.core.model.VideoInfo
 import kotlinx.coroutines.flow.Flow
@@ -150,7 +151,7 @@ class VideoEngineImpl(
             .setClippingConfiguration(clipping)
             .build()
         val edited = EditedMediaItem.Builder(mediaItem)
-            .setEffects(Effects(VideoEffects.audio(params), VideoEffects.video(params)))
+            .setEffects(Effects(VideoEffects.audio(params), VideoEffects.video(params, info)))
             .setRemoveAudio(params.audio == AudioMode.REMOVE)
             .apply { params.fps?.let { setFrameRate(it) } }
             .build()
@@ -160,21 +161,16 @@ class VideoEngineImpl(
             .build()
     }
 
-    private fun resolveVideoKbps(info: VideoInfo, params: Params.Video): Int {
-        val audioKbps = VideoEffects.audioKbps(params.audio)
-        val durationSec = outputDurationSec(info, params).coerceAtLeast(0.1)
-        val target = params.targetBytes
-        val fixed = params.videoKbps
-        return when {
-            target != null -> {
-                val totalKbps = target * 8L * 0.96 / durationSec / 1000.0
-                (totalKbps - audioKbps).toInt().coerceAtLeast(MIN_KBPS)
-            }
-
-            fixed != null -> fixed.coerceAtLeast(MIN_KBPS)
-            else -> VideoEffects.defaultsForHeight(params.height ?: info.height)
-        }
-    }
+    /**
+     * One resolver, shared with the estimate card and with the UI, so what the
+     * user is promised is what gets encoded (P0-4).
+     */
+    private fun resolveVideoKbps(info: VideoInfo, params: Params.Video): Int = VideoPlan.kbps(
+        info = info,
+        params = params,
+        audioKbps = VideoEffects.audioKbps(params.audio),
+        durationSec = outputDurationSec(info, params),
+    )
 
     private fun outputDurationSec(info: VideoInfo, params: Params.Video): Double {
         val trimmed = params.trim?.let { (it.last - it.first).coerceAtLeast(1L) } ?: info.durationMs

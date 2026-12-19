@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import androidx.exifinterface.media.ExifInterface
 import ir.kuchik.core.model.ExifPolicy
+import ir.kuchik.core.model.ImgFormat
 import java.io.File
 
 class ExifSupport(private val context: Context) {
@@ -14,32 +15,47 @@ class ExifSupport(private val context: Context) {
 
     fun hasGps(uri: Uri): Boolean = loaded(uri)?.latLong != null
 
-    fun applyPolicy(source: Uri, target: File, policy: ExifPolicy) {
-        if (policy == ExifPolicy.STRIP_ALL) {
-            ExifInterface(target.absolutePath).apply {
-                setAttribute(
-                    ExifInterface.TAG_ORIENTATION,
-                    ExifInterface.ORIENTATION_NORMAL.toString(),
-                )
-                saveAttributes()
+    /**
+     * Copies the tags the user asked for onto the freshly encoded file.
+     *
+     * Never throws: ExifInterface rejects some containers (HEIC on some ROMs,
+     * WebP on old devices) and a metadata failure must never cost the user the
+     * whole compression (P0-13). PNG carries no EXIF at all, so it is skipped.
+     */
+    fun applyPolicy(source: Uri, target: File, policy: ExifPolicy, format: ImgFormat? = null) {
+        if (format == ImgFormat.PNG) return
+        runCatching {
+            if (policy == ExifPolicy.STRIP_ALL) {
+                ExifInterface(target.absolutePath).apply {
+                    setAttribute(
+                        ExifInterface.TAG_ORIENTATION,
+                        ExifInterface.ORIENTATION_NORMAL.toString(),
+                    )
+                    saveAttributes()
+                }
+                return
             }
-            return
-        }
-        val src = loaded(source) ?: return
-        val dst = ExifInterface(target.absolutePath)
-        keepTags.forEach { tag ->
-            src.getAttribute(tag)?.let { dst.setAttribute(tag, it) }
-        }
-        if (policy == ExifPolicy.KEEP_ALL) {
-            gpsTags.forEach { tag ->
-                src.getAttribute(tag)?.let { dst.setAttribute(tag, it) }
+            val src = loaded(source) ?: return
+            val dst = ExifInterface(target.absolutePath)
+            keepTags.forEach { tag ->
+                src.getAttribute(tag)?.let { copyTag(dst, tag, it) }
             }
+            if (policy == ExifPolicy.KEEP_ALL) {
+                gpsTags.forEach { tag ->
+                    src.getAttribute(tag)?.let { copyTag(dst, tag, it) }
+                }
+            }
+            dst.setAttribute(
+                ExifInterface.TAG_ORIENTATION,
+                ExifInterface.ORIENTATION_NORMAL.toString(),
+            )
+            dst.saveAttributes()
         }
-        dst.setAttribute(
-            ExifInterface.TAG_ORIENTATION,
-            ExifInterface.ORIENTATION_NORMAL.toString(),
-        )
-        runCatching { dst.saveAttributes() }
+    }
+
+    /** One bad tag (a value the target container rejects) must not drop the others. */
+    private fun copyTag(dst: ExifInterface, tag: String, value: String) {
+        runCatching { dst.setAttribute(tag, value) }
     }
 
     private fun loaded(uri: Uri): ExifInterface? = runCatching {

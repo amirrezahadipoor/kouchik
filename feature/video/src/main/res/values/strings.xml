@@ -25,4 +25,11 @@
     <string name="video_error_corrupt">This video looks damaged and cannot be decoded.</string>
     <string name="video_missing_title">No video</string>
     <string name="video_missing_body">Pick a video from the home screen to start.</string>
+    <string name="video_target">Size cap</string>
+    <string name="video_target_none">No cap</string>
+    <string name="video_resolution_source">Original</string>
+    <string name="video_bitrate_auto">Automatic · %1$s kbit/s</string>
+    <string name="video_bitrate_reset">Back to automatic</string>
+    <string name="video_already_small">Nothing to squeeze</string>
+    <string name="video_already_small_body">This clip is already smaller than anything we could honestly make. The original stays untouched.</string>
 </resources>

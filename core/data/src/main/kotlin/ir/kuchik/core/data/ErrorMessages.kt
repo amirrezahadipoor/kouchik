@@ -16,6 +16,9 @@ fun Reason.messageRes(): Int = when (this) {
     Reason.THERMAL -> R.string.reason_thermal
     Reason.NO_ACCESS -> R.string.reason_no_access
     Reason.UNKNOWN -> R.string.reason_unknown
+    Reason.ALREADY_OPTIMAL -> R.string.reason_already_optimal
+    Reason.NOT_SMALLER -> R.string.reason_not_smaller
+    Reason.ANIMATED -> R.string.reason_animated
 }
 
 fun Reason.suggestSafer(): Boolean =

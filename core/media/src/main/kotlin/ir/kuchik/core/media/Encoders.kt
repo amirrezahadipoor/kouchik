@@ -22,14 +22,30 @@ class Encoders(private val cacheDir: File) {
         }
     }.getOrDefault(false)
 
-    fun encode(bitmap: Bitmap, format: ImgFormat, quality: Int, out: OutputStream) {
+    /**
+     * Encodes and returns the format that was really used.
+     *
+     * The caller must name the output file after this value, not after the
+     * requested format: HEIC falls back to JPEG and WebP-lossless falls back to
+     * PNG below API 30, and a `.heic` file full of JPEG bytes breaks every app
+     * it is shared with (P0-9).
+     */
+    fun encode(bitmap: Bitmap, format: ImgFormat, quality: Int, out: OutputStream): ImgFormat {
         if (format == ImgFormat.HEIC && supportsHeic()) {
             encodeHeic(bitmap, quality, out)
-            return
+            return ImgFormat.HEIC
         }
         val target = if (format == ImgFormat.HEIC) ImgFormat.JPEG else format
-        val ok = bitmap.compress(compressFormat(target), quality.coerceIn(1, 100), out)
+        val used = if (format == ImgFormat.WEBP_LOSSLESS &&
+            Build.VERSION.SDK_INT < Build.VERSION_CODES.R
+        ) {
+            ImgFormat.PNG
+        } else {
+            target
+        }
+        val ok = bitmap.compress(compressFormat(used), quality.coerceIn(1, 100), out)
         require(ok) { "encode failed" }
+        return used
     }
 
     private fun compressFormat(format: ImgFormat): Bitmap.CompressFormat = when (format) {

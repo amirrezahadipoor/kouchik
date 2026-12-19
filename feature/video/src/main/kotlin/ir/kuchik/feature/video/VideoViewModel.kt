@@ -15,10 +15,13 @@ import ir.kuchik.core.media.VideoEngine
 import ir.kuchik.core.model.AudioMode
 import ir.kuchik.core.model.JobPriority
 import ir.kuchik.core.model.Params
+import ir.kuchik.core.model.PresetId
 import ir.kuchik.core.model.Presets
+import ir.kuchik.core.model.QualityTier
 import ir.kuchik.core.model.Reason
 import ir.kuchik.core.model.VidCodec
 import ir.kuchik.core.model.VideoInfo
+import ir.kuchik.core.model.VideoPlan
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -38,13 +41,23 @@ class VideoViewModel(
     @Immutable
     data class UiState(
         val info: VideoInfo? = null,
+        val preset: String = PresetId.BALANCED,
         val codec: VidCodec = VidCodec.H264,
-        val height: Int = 1080,
-        val kbps: Int = 4_000,
-        val audio: AudioMode = AudioMode.AAC_96,
+        val tier: QualityTier = QualityTier.BALANCED,
+        /** Target short side in pixels; null keeps the source resolution. */
+        val height: Int? = null,
+        /** Manual bitrate in kbit/s; null means "derived from the real file". */
+        val kbps: Int? = null,
+        /** What the plan will actually encode at, for display. */
+        val derivedKbps: Int = 0,
+        val targetBytes: Long? = null,
+        val fpsCap: Int? = null,
+        val audio: AudioMode = AudioMode.KEEP,
         val speed: Float = 1f,
         val hdrToSdr: Boolean = false,
         val estimate: Long? = null,
+        /** The source is already smaller than anything we could honestly produce. */
+        val tooSmall: Boolean = false,
         val pro: Boolean = false,
         val busy: Boolean = false,
         val error: Reason? = null,
@@ -53,10 +66,11 @@ class VideoViewModel(
 
     sealed interface Intent {
         data class Codec(val value: VidCodec) : Intent
-        data class Height(val value: Int) : Intent
-        data class Bitrate(val value: Int) : Intent
+        data class Height(val value: Int?) : Intent
+        data class Bitrate(val value: Int?) : Intent
         data class Audio(val value: AudioMode) : Intent
         data class Speed(val value: Float) : Intent
+        data class TargetBytes(val value: Long?) : Intent
         data class HdrToSdr(val value: Boolean) : Intent
         data object Compress : Intent
         data object Consumed : Intent
@@ -72,15 +86,23 @@ class VideoViewModel(
             runCatching {
                 val stored = settings.settings.first()
                 val info = videos.probe(uri)
-                val base = Presets.video(stored.defaultPreset)
+                val spec = Presets.spec(stored.defaultPreset)
+                // The preset is translated into numbers that fit *this* file: a
+                // 480p clip is never upscaled to 1080p (P0-2).
+                val shortSide = VideoPlan.shortSide(info, spec.videoShortSide)
+                    .takeIf { VideoPlan.isDownscale(info, spec.videoShortSide) }
                 _state.update {
                     it.copy(
                         info = info,
+                        preset = spec.id,
                         pro = stored.proMode,
-                        codec = base.codec,
-                        height = base.height ?: info.height,
-                        kbps = base.videoKbps ?: 4_000,
-                        audio = base.audio,
+                        tier = spec.tier,
+                        codec = VidCodec.H264,
+                        height = shortSide,
+                        kbps = spec.videoKbps,
+                        targetBytes = spec.videoTargetBytes,
+                        fpsCap = spec.videoFpsCap,
+                        audio = spec.videoAudio,
                         hdrToSdr = info.isHdr,
                     )
                 }
@@ -93,13 +115,10 @@ class VideoViewModel(
         when (intent) {
             is Intent.Codec -> update { it.copy(codec = intent.value) }
             is Intent.Height -> update { it.copy(height = intent.value) }
-            is Intent.Bitrate -> {
-                _state.update { it.copy(kbps = intent.value) }
-                scheduleEstimate()
-            }
-
+            is Intent.Bitrate -> update { it.copy(kbps = intent.value) }
             is Intent.Audio -> update { it.copy(audio = intent.value) }
             is Intent.Speed -> update { it.copy(speed = intent.value) }
+            is Intent.TargetBytes -> update { it.copy(targetBytes = intent.value) }
             is Intent.HdrToSdr -> update { it.copy(hdrToSdr = intent.value) }
             Intent.Compress -> compress()
             Intent.Consumed -> _state.update { it.copy(resultIds = null) }
@@ -112,9 +131,26 @@ class VideoViewModel(
             codec = current.codec,
             height = current.height,
             videoKbps = current.kbps,
+            targetBytes = current.targetBytes,
+            fps = current.fpsCap,
             audio = current.audio,
             speed = current.speed,
             hdrToSdr = current.hdrToSdr,
+            tier = current.tier,
+        )
+    }
+
+    /** The bitrate the encoder will use - the same call the engine makes. */
+    fun plannedKbps(): Int {
+        val info = _state.value.info ?: return 0
+        val params = params()
+        val trimmed = params.trim?.let { (it.last - it.first).coerceAtLeast(1L) } ?: info.durationMs
+        val speed = if (params.speed > 0f) params.speed else 1f
+        return VideoPlan.kbps(
+            info = info,
+            params = params,
+            audioKbps = params.audio.encoderKbps,
+            durationSec = (trimmed / 1000.0) / speed,
         )
     }
 
@@ -128,8 +164,15 @@ class VideoViewModel(
         estimateJob?.cancel()
         estimateJob = viewModelScope.launch {
             delay(DEBOUNCE)
-            val estimate = runCatching { videos.estimate(info, params()) }.getOrNull()
-            _state.update { it.copy(estimate = estimate) }
+            val params = params()
+            val estimate = runCatching { videos.estimate(info, params) }.getOrNull()
+            _state.update {
+                it.copy(
+                    estimate = estimate,
+                    derivedKbps = plannedKbps(),
+                    tooSmall = VideoPlan.alreadySmall(info, params),
+                )
+            }
         }
     }
 

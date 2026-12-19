@@ -22,4 +22,5 @@
     <string name="result_running">Still working on the rest…</string>
     <string name="result_done">Back to home</string>
     <string name="queue_cancel">Cancel</string>
+    <string name="queue_kept">Original kept</string>
 </resources>

@@ -22,4 +22,10 @@
     <string name="export_done_text_kb">%1$s کیلوبایت کم شد</string>
     <string name="eta_minutes">%1$s دقیقه و %2$s ثانیه</string>
     <string name="eta_seconds">%1$s ثانیه</string>
+    <string name="export_kept_title">کاری لازم نبود</string>
+    <string name="kept_original_text">این فایل از قبل کوچک‌تر از آن است که بتوانیم صادقانه کوچک‌ترش کنیم؛ اصل فایل دست‌نخورده ماند.</string>
+    <string name="reason_already_optimal">این فایل از قبل به‌اندازهٔ کافی کوچک است</string>
+    <string name="reason_not_smaller">فشرده‌سازی کوچک‌ترش نمی‌کرد</string>
+    <string name="reason_animated">تصویر متحرک است و انیمیشنش حفظ می‌شود</string>
+    <string name="queue_kept">اصل فایل ماند</string>
 </resources>

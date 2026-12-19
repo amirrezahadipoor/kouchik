@@ -13,11 +13,16 @@ import androidx.media3.transformer.Composition
 import ir.kuchik.core.model.AudioMode
 import ir.kuchik.core.model.Params
 import ir.kuchik.core.model.VideoInfo
+import ir.kuchik.core.model.VideoPlan
 
 @androidx.annotation.OptIn(UnstableApi::class)
 object VideoEffects {
 
-    fun video(params: Params.Video): List<Effect> = buildList {
+    /**
+     * The resize step is driven by the **short side** (P0-3), and the concrete
+     * width/height pair comes from [VideoPlan] so nothing is ever upscaled.
+     */
+    fun video(params: Params.Video, info: VideoInfo?): List<Effect> = buildList {
         params.crop?.let { rect ->
             add(
                 Crop(
@@ -28,7 +33,19 @@ object VideoEffects {
                 ),
             )
         }
-        params.height?.let { add(Presentation.createForHeight(it)) }
+        val requested = params.height
+        if (requested != null && info != null && requested < info.shortSide) {
+            // Both dimensions are computed from the source aspect ratio, so a
+            // portrait clip keeps its shape instead of being squashed by a
+            // height-only resize.
+            add(
+                Presentation.createForWidthAndHeight(
+                    VideoPlan.widthFor(info, requested),
+                    VideoPlan.heightFor(info, requested),
+                    Presentation.LAYOUT_SCALE_TO_FIT,
+                ),
+            )
+        }
         val rotation = ((params.rotation % 360) + 360) % 360
         if (rotation != 0) {
             add(
@@ -58,11 +75,6 @@ object VideoEffects {
         AudioMode.REMOVE -> 0
         AudioMode.KEEP -> DEFAULT_AAC_KBPS
         else -> mode.kbps
-    }
-
-    fun defaultsForHeight(height: Int): Int {
-        val pixels = height.toLong() * (height * 16L / 9L)
-        return (pixels * 30L * 0.07 / 1000L).toInt().coerceIn(600, 24_000)
     }
 
     const val DEFAULT_AAC_KBPS = 128

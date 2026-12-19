@@ -70,6 +70,28 @@ class JobRepository(
         )
     }
 
+    /**
+     * Nothing was written on purpose: the original file is the best answer we can
+     * honestly give. Recorded as its own state so the queue can say so calmly and
+     * so the saved-bytes statistics never count it (P0-1).
+     */
+    suspend fun markSkipped(id: Long, bytes: Long, reason: Reason) {
+        val current = dao.find(id) ?: return
+        dao.upsert(
+            listOf(
+                current.copy(
+                    state = STATE_SKIPPED,
+                    reason = reason.name,
+                    progress = 1f,
+                    outUri = null,
+                    before = bytes,
+                    after = bytes,
+                    ms = 0,
+                ),
+            ),
+        )
+    }
+
     suspend fun markFailed(id: Long, reason: Reason) {
         val current = dao.find(id) ?: return
         dao.upsert(
@@ -108,6 +130,12 @@ class JobRepository(
                     ?: Reason.UNKNOWN,
             )
 
+            STATE_SKIPPED -> JobState.Skipped(
+                bytes = entity.before,
+                reason = entity.reason?.let { name -> Reason.entries.firstOrNull { it.name == name } }
+                    ?: Reason.ALREADY_OPTIMAL,
+            )
+
             else -> JobState.Queued
         }
         return Job(
@@ -124,5 +152,6 @@ class JobRepository(
         const val STATE_RUNNING = "RUNNING"
         const val STATE_DONE = "DONE"
         const val STATE_FAILED = "FAILED"
+        const val STATE_SKIPPED = "SKIPPED"
     }
 }

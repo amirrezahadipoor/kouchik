@@ -11,9 +11,20 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROCESSING" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
 
+    <!--
+      Android 8 and 9 only: without it a finished file cannot be written into the
+      public Pictures/Movies folder, so it never shows up in the gallery or in the
+      share sheet. Scoped storage (10+) needs no permission at all, and this one
+      is not even requested there (P0-12).
+    -->
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28" />
+
     <application
         android:name=".KuchikApp"
         android:allowBackup="false"
+        android:largeHeap="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:enableOnBackInvokedCallback="true"
         tools:targetApi="33"

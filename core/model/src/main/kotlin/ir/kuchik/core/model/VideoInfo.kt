@@ -13,5 +13,8 @@ data class VideoInfo(
     val bytes: Long,
 ) {
     val aspect: Float get() = if (height == 0) 1f else width.toFloat() / height
+    val shortSide: Int get() = minOf(width, height).coerceAtLeast(1)
+    val longSide: Int get() = maxOf(width, height).coerceAtLeast(1)
     val durationSec: Double get() = durationMs / 1000.0
+    val isPortrait: Boolean get() = height > width
 }

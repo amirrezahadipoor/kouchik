@@ -22,4 +22,5 @@
     <string name="result_running">بقیهٔ موارد در حال پردازش است…</string>
     <string name="result_done">بازگشت به خانه</string>
     <string name="queue_cancel">لغو</string>
+    <string name="queue_kept">اصل فایل ماند</string>
 </resources>

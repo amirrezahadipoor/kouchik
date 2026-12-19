@@ -16,7 +16,25 @@ enum class VidCodec { H264, HEVC, AV1 }
 enum class ExifPolicy { KEEP_ALL, STRIP_GPS, STRIP_ALL }
 
 @Serializable
-enum class AudioMode(val kbps: Int) { REMOVE(0), KEEP(-1), AAC_64(64), AAC_96(96), AAC_128(128) }
+enum class AudioMode(val kbps: Int) {
+    REMOVE(0),
+    KEEP(-1),
+    AAC_64(64),
+    AAC_96(96),
+    AAC_128(128),
+    ;
+
+    /**
+     * Bitrate that ends up in the container. "KEEP" re-encodes with the default
+     * AAC rate, so the estimate has to budget for it - otherwise the estimate
+     * undershoots by the whole audio track.
+     */
+    val encoderKbps: Int get() = if (this == KEEP) DEFAULT_AAC_KBPS else kbps
+
+    companion object {
+        const val DEFAULT_AAC_KBPS = 128
+    }
+}
 
 @Serializable
 sealed interface Params {
@@ -39,6 +57,7 @@ sealed interface Params {
     @Serializable
     data class Video(
         val codec: VidCodec = VidCodec.H264,
+        /** Target **short side** in pixels; null keeps the source resolution. */
         val height: Int? = null,
         val videoKbps: Int? = null,
         override val targetBytes: Long? = null,
@@ -49,6 +68,8 @@ sealed interface Params {
         @Serializable(with = RectSerializer::class) override val crop: Rect? = null,
         override val rotation: Int = 0,
         val hdrToSdr: Boolean = false,
+        /** How hard the user wants the file squeezed; drives the derived bitrate. */
+        val tier: QualityTier = QualityTier.BALANCED,
     ) : Params
 }
 
@@ -57,13 +78,37 @@ enum class JobPriority(val weight: Int) { USER(2), BATCH(1), WATCHED(0) }
 enum class MediaKind { IMAGE, VIDEO }
 
 @Serializable
-enum class Reason { NO_SPACE, CORRUPT_FILE, UNSUPPORTED_CODEC, LOW_MEMORY, CANCELLED, THERMAL, NO_ACCESS, UNKNOWN }
+enum class Reason {
+    NO_SPACE,
+    CORRUPT_FILE,
+    UNSUPPORTED_CODEC,
+    LOW_MEMORY,
+    CANCELLED,
+    THERMAL,
+    NO_ACCESS,
+    UNKNOWN,
+
+    /** Already smaller than we could honestly make it: the original was kept. */
+    ALREADY_OPTIMAL,
+
+    /** Animated images drop their animation if re-encoded, so they are kept as they are. */
+    ANIMATED,
+
+    /** The encode came out no smaller than the source; the original was kept. */
+    NOT_SMALLER,
+}
 
 sealed interface JobState {
     data object Queued : JobState
     data class Running(val p: Float) : JobState
     data class Done(val out: Uri, val before: Long, val after: Long, val ms: Long) : JobState
     data class Failed(val reason: Reason) : JobState
+
+    /**
+     * Nothing was written on purpose: the original file is the best answer.
+     * It is not a failure - it must never be shown in an error colour.
+     */
+    data class Skipped(val bytes: Long, val reason: Reason) : JobState
 }
 
 data class Job(
