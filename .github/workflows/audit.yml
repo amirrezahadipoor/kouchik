@@ -64,8 +64,12 @@ jobs:
             # --rerun is the point: without it Gradle marks the tasks UP-TO-DATE after
             # the first pass and the other nine prove nothing.
             ./gradlew :core:model:testDebugUnitTest --rerun --stacktrace
+            # Both suites, every pass: the pure-number tests (PlanTest) guard the
+            # promises the UI makes, and a filter that only runs the smoke test
+            # would let them rot silently.
             ./gradlew :app:testDebugUnitTest --rerun \
               --tests "ir.kuchik.app.UiSmokeTest" \
+              --tests "ir.kuchik.app.PlanTest" \
               -Dkuchik.pass="$i" --stacktrace
             echo "pass $i green"
             echo "::endgroup::"
