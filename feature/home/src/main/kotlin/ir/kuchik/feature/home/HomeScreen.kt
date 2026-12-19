@@ -97,10 +97,10 @@ fun HomeScreen(
         onSharedConsumed()
     }
 
-    if (state.onboarding) {
-        Onboarding(onDone = { viewModel.onIntent(HomeViewModel.Intent.FinishOnboarding) })
-    } else {
-        HomeContent(
+    when (state.onboarding) {
+        null -> Unit
+        true -> Onboarding(onDone = { viewModel.onIntent(HomeViewModel.Intent.FinishOnboarding) })
+        false -> HomeContent(
             state = state,
             onPickImages = pickImages,
             onPickVideos = pickVideos,

@@ -122,6 +122,8 @@ data class Job(
 data class ResultSummary(
     val count: Int = 0,
     val failures: Int = 0,
+    /** Files we deliberately left untouched because they were already optimal. */
+    val kept: Int = 0,
     val beforeBytes: Long = 0,
     val afterBytes: Long = 0,
     val durationMs: Long = 0,

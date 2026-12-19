@@ -42,7 +42,12 @@ class HomeViewModel(
         val activeJobs: Int = 0,
         val busy: Boolean = false,
         val skipped: Int = 0,
-        val onboarding: Boolean = false,
+        /**
+         * null = we have not read the setting yet. Rendering either screen before
+         * that is what made the home page flash for a frame on every cold start,
+         * and a flash on the first screen of the app reads as a bug (V8).
+         */
+        val onboarding: Boolean? = null,
         val resultIds: String? = null,
         val singleImage: String? = null,
         val singleVideo: String? = null,

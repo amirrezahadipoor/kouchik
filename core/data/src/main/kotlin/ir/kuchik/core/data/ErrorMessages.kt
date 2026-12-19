@@ -29,6 +29,7 @@ fun List<Job>.summary(): ResultSummary {
     return ResultSummary(
         count = done.size,
         failures = count { it.state is JobState.Failed },
+        kept = count { it.state is JobState.Skipped },
         beforeBytes = done.sumOf { it.before },
         afterBytes = done.sumOf { it.after },
         durationMs = done.sumOf { it.ms },

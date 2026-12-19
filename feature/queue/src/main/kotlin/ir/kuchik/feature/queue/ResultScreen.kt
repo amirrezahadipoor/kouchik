@@ -1,5 +1,6 @@
 package ir.kuchik.feature.queue
 
+import android.content.Intent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -13,12 +14,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -118,6 +121,29 @@ fun ResultScreen(jobIds: String, onDone: () -> Unit) {
             Badge(label = stringResource(R.string.result_after), value = formatters.bytes(after.toLong()), accent = true),
             Badge(label = stringResource(R.string.result_time), value = formatters.duration(summary.durationMs)),
         )
+        if (summary.kept > 0) {
+            Text(
+                text = stringResource(R.string.result_kept, formatters.count(summary.kept)),
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.onSurfaceVariant,
+            )
+        }
+        if (state.files.isNotEmpty()) {
+            SoftCard {
+                Text(
+                    text = stringResource(R.string.result_files),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                state.files.take(MAX_LISTED).forEach { file ->
+                    ResultFileRow(
+                        file = file,
+                        sizeText = formatters.bytes(file.bytes),
+                        onShare = { shareFile(context, file) },
+                        onOpen = { openFile(context, file) },
+                    )
+                }
+            }
+        }
         if (summary.count == 0 && summary.failures > 0) {
             ErrorNote(
                 message = stringResource(R.string.result_failures, formatters.count(summary.failures)),
@@ -135,3 +161,53 @@ fun ResultScreen(jobIds: String, onDone: () -> Unit) {
         PrimaryAction(text = stringResource(R.string.result_done), onClick = onDone)
     }
 }
+
+@Composable
+private fun ResultFileRow(
+    file: ResultFile,
+    sizeText: String,
+    onShare: () -> Unit,
+    onOpen: () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = file.name,
+                style = MaterialTheme.typography.labelLarge,
+                color = colors.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = sizeText,
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.onSurfaceVariant,
+            )
+        }
+        TextButton(onClick = onOpen) { Text(stringResource(R.string.result_open)) }
+        TextButton(onClick = onShare) { Text(stringResource(R.string.result_share)) }
+    }
+}
+
+/** Sharing straight from the result list is the whole point of the app. */
+private fun shareFile(context: android.content.Context, file: ResultFile) {
+    val send = Intent(Intent.ACTION_SEND).apply {
+        type = file.mime
+        putExtra(Intent.EXTRA_STREAM, file.uri)
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+    runCatching {
+        context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+}
+
+private fun openFile(context: android.content.Context, file: ResultFile) {
+    val view = Intent(Intent.ACTION_VIEW).apply {
+        setDataAndType(file.uri, file.mime)
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+    }
+    runCatching { context.startActivity(view) }
+}
+
+private const val MAX_LISTED = 5

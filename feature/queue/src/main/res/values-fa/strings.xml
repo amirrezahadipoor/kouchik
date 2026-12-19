@@ -23,4 +23,8 @@
     <string name="result_done">بازگشت به خانه</string>
     <string name="queue_cancel">لغو</string>
     <string name="queue_kept">اصل فایل ماند</string>
+    <string name="result_kept">دست‌نخورده ماند: %1$s</string>
+    <string name="result_files">فایل‌های شما</string>
+    <string name="result_open">باز کردن</string>
+    <string name="result_share">اشتراک</string>
 </resources>

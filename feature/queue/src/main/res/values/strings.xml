@@ -23,4 +23,8 @@
     <string name="result_done">Back to home</string>
     <string name="queue_cancel">Cancel</string>
     <string name="queue_kept">Original kept</string>
+    <string name="result_kept">Kept as is: %1$s</string>
+    <string name="result_files">Your files</string>
+    <string name="result_open">Open</string>
+    <string name="result_share">Share</string>
 </resources>
