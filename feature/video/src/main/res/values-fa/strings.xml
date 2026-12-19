@@ -32,4 +32,5 @@
     <string name="video_bitrate_reset">بازگشت به خودکار</string>
     <string name="video_already_small">کاری لازم نبود</string>
     <string name="video_already_small_body">این ویدیو از قبل کوچک‌تر از آن است که بتوانیم صادقانه کوچک‌ترش کنیم؛ اصل فیلم دست‌نخورده می‌ماند.</string>
+    <string name="video_working">در حال کاهش حجم…</string>
 </resources>

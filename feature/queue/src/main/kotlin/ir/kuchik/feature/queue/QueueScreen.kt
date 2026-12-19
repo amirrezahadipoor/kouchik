@@ -129,8 +129,10 @@ private fun JobCard(
             }
 
             is JobState.Running -> {
-                val progress = live ?: current.p
-                ProgressWave(progress = progress)
+                val progress = (live ?: current.p).coerceIn(0f, 1f)
+                // Before the encoder reports its first figure we show a moving
+                // band: an empty 0 % bar at the start of a long video looks broken.
+                ProgressWave(progress = progress, indeterminate = progress <= 0.01f)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = formatters.percent((progress * 100).toInt()),

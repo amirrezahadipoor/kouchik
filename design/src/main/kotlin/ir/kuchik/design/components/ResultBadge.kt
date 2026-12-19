@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -15,7 +16,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import ir.kuchik.design.KuchikShapes
 import ir.kuchik.design.LocalKuchikAccents
 
@@ -39,8 +39,9 @@ fun ResultBadge(
                 color = if (accent) accents.gold.copy(alpha = 0.35f) else accents.hairline,
                 shape = shape,
             )
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+            .heightIn(min = 66.dp)
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Text(
             text = label,
@@ -55,7 +56,6 @@ fun ResultBadge(
             color = if (accent) colors.onTertiaryContainer else colors.onSurface,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
-            letterSpacing = (-0.2).sp,
         )
     }
 }

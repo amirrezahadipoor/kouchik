@@ -16,9 +16,12 @@ import ir.kuchik.core.media.ImageEngine
 import ir.kuchik.core.media.VideoEngine
 import ir.kuchik.core.model.AutoShrink
 import ir.kuchik.core.model.JobPriority
+import ir.kuchik.core.data.Progress
+import ir.kuchik.core.model.Job
 import ir.kuchik.core.model.JobState
 import ir.kuchik.core.model.PresetId
 import ir.kuchik.core.model.Presets
+import ir.kuchik.core.model.AppSettings
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -40,6 +43,9 @@ class HomeViewModel(
         val preset: String = PresetId.BALANCED,
         val savedBytes: Long = 0,
         val activeJobs: Int = 0,
+        /** 0..1 across all active jobs, from the same source the queue uses. */
+        val progress: Float = 0f,
+        val measurable: Boolean = false,
         val busy: Boolean = false,
         val skipped: Int = 0,
         /**
@@ -63,26 +69,41 @@ class HomeViewModel(
         data object Consumed : Intent
     }
 
+    /** Four flows, one snapshot: `combine` has no 4-arg variant with a data class. */
+    private data class Quad(
+        val settings: AppSettings,
+        val jobs: List<Job>,
+        val total: Long,
+        val live: Map<Long, Float>,
+    )
+
     private val _state = MutableStateFlow(UiState())
     val state: StateFlow<UiState> = _state.asStateFlow()
 
     init {
         viewModelScope.launch {
-            combine(settings.settings, repo.observeJobs(), repo.observeTotalSaved()) { s, jobs, total ->
-                Triple(s, jobs, total)
-            }.collect { (s, jobs, total) ->
-                _state.update {
-                    it.copy(
-                        preset = s.defaultPreset,
-                        savedBytes = total,
-                        onboarding = !s.onboarded,
-                        pro = s.proMode,
-                        activeJobs = jobs.count { job ->
-                            job.state is JobState.Queued || job.state is JobState.Running
-                        },
-                    )
+            combine(
+                settings.settings,
+                repo.observeJobs(),
+                repo.observeTotalSaved(),
+                queue.liveProgress,
+            ) { s, jobs, total, live -> Quad(s, jobs, total, live) }
+                .collect { (settings, jobs, total, live) ->
+                    _state.update {
+                        it.copy(
+                            preset = settings.defaultPreset,
+                            savedBytes = total,
+                            onboarding = !settings.onboarded,
+                            pro = settings.proMode,
+                            activeJobs = Progress.activeCount(jobs),
+                            progress = Progress.overall(jobs, live),
+                            measurable = jobs.any { job ->
+                                job.state is JobState.Running &&
+                                    (live[job.id] ?: (job.state as JobState.Running).p) > 0f
+                            },
+                        )
+                    }
                 }
-            }
         }
     }
 

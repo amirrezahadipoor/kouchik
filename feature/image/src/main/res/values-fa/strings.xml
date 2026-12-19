@@ -41,4 +41,5 @@
     <string name="image_target">سقف حجم</string>
     <string name="image_target_none">بدون سقف</string>
     <string name="image_no_gain">این عکس از قبل کوچک‌تر از این است؛ اصل فایل نگه داشته می‌شود.</string>
+    <string name="image_working">در حال کاهش حجم…</string>
 </resources>

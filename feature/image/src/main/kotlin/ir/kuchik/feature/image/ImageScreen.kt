@@ -47,6 +47,7 @@ import ir.kuchik.design.components.KuchikHeader
 import ir.kuchik.design.components.PillSlider
 import ir.kuchik.design.components.PrimaryAction
 import ir.kuchik.design.components.ResultBadge
+import ir.kuchik.design.components.SectionTitle
 import ir.kuchik.design.components.SegmentedChoice
 import ir.kuchik.design.rememberFormatters
 import ir.kuchik.design.rememberNotificationPermission
@@ -127,7 +128,7 @@ fun ImageScreen(uri: String, onBack: () -> Unit, onDone: (String) -> Unit = {}) 
             label = { presetLabels.getValue(it) },
         )
 
-        Text(text = stringResource(R.string.image_target), style = MaterialTheme.typography.titleMedium)
+        SectionTitle(text = stringResource(R.string.image_target))
         SegmentedChoice(
             options = TARGETS,
             selected = state.targetBytes,
@@ -142,10 +143,7 @@ fun ImageScreen(uri: String, onBack: () -> Unit, onDone: (String) -> Unit = {}) 
             )
         }
 
-        Text(
-            text = stringResource(R.string.image_quality, formatters.count(state.quality)),
-            style = MaterialTheme.typography.titleMedium,
-        )
+        SectionTitle(text = stringResource(R.string.image_quality, formatters.count(state.quality)))
         PillSlider(
             value = state.quality.toFloat(),
             onValueChange = { viewModel.onIntent(ImageViewModel.Intent.Quality(it.roundToInt())) },
@@ -160,21 +158,21 @@ fun ImageScreen(uri: String, onBack: () -> Unit, onDone: (String) -> Unit = {}) 
             val formatLabels = FORMATS.associateWith { stringResource(formatLabel(it)) }
             val exifLabels = EXIF_POLICIES.associateWith { stringResource(exifLabel(it)) }
             val cornerLabels = CORNERS.associateWith { stringResource(cornerLabel(it)) }
-            Text(text = stringResource(R.string.image_format), style = MaterialTheme.typography.titleMedium)
+            SectionTitle(text = stringResource(R.string.image_format))
             SegmentedChoice(
                 options = FORMATS,
                 selected = state.format,
                 onSelect = { viewModel.onIntent(ImageViewModel.Intent.Format(it)) },
                 label = { formatLabels.getValue(it) },
             )
-            Text(text = stringResource(R.string.image_exif), style = MaterialTheme.typography.titleMedium)
+            SectionTitle(text = stringResource(R.string.image_exif))
             SegmentedChoice(
                 options = EXIF_POLICIES,
                 selected = state.exif,
                 onSelect = { viewModel.onIntent(ImageViewModel.Intent.Exif(it)) },
                 label = { exifLabels.getValue(it) },
             )
-            Text(text = stringResource(R.string.image_watermark), style = MaterialTheme.typography.titleMedium)
+            SectionTitle(text = stringResource(R.string.image_watermark))
             OutlinedTextField(
                 value = state.watermark,
                 onValueChange = { viewModel.onIntent(ImageViewModel.Intent.Watermark(it)) },
@@ -212,7 +210,9 @@ fun ImageScreen(uri: String, onBack: () -> Unit, onDone: (String) -> Unit = {}) 
                 askNotifications()
                 viewModel.onIntent(ImageViewModel.Intent.Compress)
             },
-            enabled = !state.busy && state.before != null,
+            enabled = state.before != null,
+            loading = state.busy,
+            loadingText = stringResource(R.string.image_working),
         )
     }
 }

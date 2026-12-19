@@ -27,4 +27,6 @@
     <string name="result_files">فایل‌های شما</string>
     <string name="result_open">باز کردن</string>
     <string name="result_share">اشتراک</string>
+    <string name="result_working">در حال کاهش حجم…</string>
+    <string name="result_working_hint">می‌توانید از اپ بیرون بروید؛ کار در پس‌زمینه ادامه پیدا می‌کند.</string>
 </resources>

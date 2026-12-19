@@ -27,4 +27,6 @@
     <string name="result_files">Your files</string>
     <string name="result_open">Open</string>
     <string name="result_share">Share</string>
+    <string name="result_working">Shrinking your files…</string>
+    <string name="result_working_hint">You can leave the app; it keeps going in the background.</string>
 </resources>

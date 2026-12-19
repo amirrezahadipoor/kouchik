@@ -8,6 +8,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.PlatformTextStyle
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
@@ -24,12 +26,23 @@ val Vazirmatn = FontFamily(
     vazir(600), vazir(700), vazir(800), vazir(900),
 )
 
+/**
+ * `includeFontPadding = false` plus a centred line-height box is what makes text
+ * sit on the same optical line as the icons, chips and numbers next to it. With
+ * the default padding, Persian glyphs carry ~2dp of extra leading above the cap
+ * height, which is why buttons and badges looked "one pixel off" everywhere.
+ */
 private fun style(size: Int, height: Int, weight: Int, tracking: Double = 0.0) = TextStyle(
     fontFamily = Vazirmatn,
     fontSize = size.sp,
     lineHeight = height.sp,
     fontWeight = FontWeight(weight),
     letterSpacing = tracking.sp,
+    platformStyle = PlatformTextStyle(includeFontPadding = false),
+    lineHeightStyle = LineHeightStyle(
+        alignment = LineHeightStyle.Alignment.Center,
+        trim = LineHeightStyle.Trim.None,
+    ),
 )
 
 /**

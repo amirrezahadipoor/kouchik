@@ -32,10 +32,17 @@ import kotlin.math.PI
 import kotlin.math.sin
 
 @Composable
+/**
+ * @param progress 0..1 when the real figure is known.
+ * @param indeterminate true when work is happening but no honest number exists yet
+ * (the first moment of an export, or a job the queue has not measured yet). A fake
+ * "50 %" bar is worse than an honest moving band.
+ */
 fun ProgressWave(
     progress: Float,
     modifier: Modifier = Modifier,
     height: Dp = 16.dp,
+    indeterminate: Boolean = false,
     activeColor: Color = MaterialTheme.colorScheme.primary,
     trackColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
 ) {
@@ -51,6 +58,7 @@ fun ProgressWave(
         label = "wavePhase",
     )
     val clamped = progress.coerceIn(0f, 1f)
+    val shown = if (indeterminate) 1f else clamped
 
     androidx.compose.foundation.layout.Box(
         modifier = modifier
@@ -58,19 +66,46 @@ fun ProgressWave(
             .height(height)
             .clip(KuchikShapes.extraLarge)
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f), KuchikShapes.extraLarge)
-            .semantics { progressBarRangeInfo = ProgressBarRangeInfo(clamped, 0f..1f) }
+            .semantics {
+                if (!indeterminate) progressBarRangeInfo = ProgressBarRangeInfo(clamped, 0f..1f)
+            }
             .drawBehind {
                 drawRoundRect(
                     color = trackColor,
                     size = size,
                     cornerRadius = CornerRadius(size.height / 2f),
                 )
-                val width = size.width * clamped
-                if (width <= 0f) return@drawBehind
+                if (shown <= 0f) return@drawBehind
                 val amplitude = size.height * 0.22f
                 val offset = if (reduce) 0f else phase * 2f * PI.toFloat()
-                clipPath(roundedPath(width)) {
-                    drawWave(activeColor, amplitude, offset)
+                if (indeterminate) {
+                    // A band travelling across the whole track: it says "working"
+                    // without inventing a percentage.
+                    val bandWidth = size.width * 0.34f
+                    val travel = if (reduce) 0f else phase
+                    val left = (size.width + bandWidth) * travel - bandWidth
+                    val top = (size.height - bandWidth * 0.16f) / 2f
+                    clipPath(
+                        Path().apply {
+                            addRoundRect(
+                                androidx.compose.ui.geometry.RoundRect(
+                                    left = left,
+                                    top = top,
+                                    right = left + bandWidth,
+                                    bottom = top + bandWidth * 0.16f + size.height * 0.7f,
+                                    radiusX = size.height / 2f,
+                                    radiusY = size.height / 2f,
+                                ),
+                            )
+                        },
+                    ) {
+                        drawWave(activeColor, amplitude, offset)
+                    }
+                } else {
+                    val width = size.width * shown
+                    clipPath(roundedPath(width)) {
+                        drawWave(activeColor, amplitude, offset)
+                    }
                 }
             },
     )

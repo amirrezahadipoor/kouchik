@@ -5,6 +5,7 @@ import androidx.annotation.StringRes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -26,7 +27,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import ir.kuchik.core.model.Format
@@ -37,6 +37,8 @@ import ir.kuchik.design.Motion
 import ir.kuchik.design.screenPadding
 import ir.kuchik.design.AuroraBackground
 import ir.kuchik.design.PickKind
+import ir.kuchik.design.components.ProgressWave
+import ir.kuchik.design.components.SectionTitle
 import ir.kuchik.design.components.SegmentedChoice
 import ir.kuchik.design.components.CompanionMood
 import ir.kuchik.design.components.KuchikCompanion
@@ -169,14 +171,27 @@ private fun HomeContent(
                 Text(
                     text = formatters.bytes(saved.toLong()),
                     style = MaterialTheme.typography.displaySmall,
-                    letterSpacing = (-1).sp,
                 )
                 when {
-                    state.activeJobs > 0 -> Text(
-                        text = stringResource(R.string.home_active_jobs, formatters.count(state.activeJobs)),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = colors.primary,
-                    )
+                    state.activeJobs > 0 -> Column {
+                        Text(
+                            text = stringResource(
+                                R.string.home_active_jobs,
+                                formatters.count(state.activeJobs),
+                            ),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = colors.primary,
+                        )
+                        // The same progress the result screen shows, so the app
+                        // never tells two different stories at once.
+                        Box(Modifier.padding(top = 10.dp)) {
+                            ProgressWave(
+                                progress = state.progress,
+                                indeterminate = !state.measurable,
+                                height = 12.dp,
+                            )
+                        }
+                    }
 
                     state.savedBytes == 0L -> Text(
                         text = stringResource(R.string.home_empty_hint),
@@ -250,10 +265,7 @@ private fun HomeContent(
                     )
                 }
             }
-            Text(
-                text = stringResource(R.string.home_preset_title),
-                style = MaterialTheme.typography.titleMedium,
-            )
+            SectionTitle(text = stringResource(R.string.home_preset_title))
             SegmentedChoice(
                 options = Presets.primary,
                 selected = state.preset,

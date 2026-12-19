@@ -3,6 +3,7 @@ package ir.kuchik.feature.queue
 import android.content.Intent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -23,7 +24,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import ir.kuchik.core.model.Format
@@ -93,7 +93,6 @@ fun ResultScreen(jobIds: String, onDone: () -> Unit) {
                 text = formatters.percent(percent.roundToInt()),
                 style = MaterialTheme.typography.displayMedium,
                 color = colors.tertiary,
-                letterSpacing = (-1.2).sp,
             )
             Text(
                 text = stringResource(R.string.result_count, formatters.count(summary.count)),
@@ -151,12 +150,37 @@ fun ResultScreen(jobIds: String, onDone: () -> Unit) {
             )
         }
         if (state.running) {
-            ProgressWave(progress = 0.5f)
-            Text(
-                text = stringResource(R.string.result_running),
-                style = MaterialTheme.typography.bodyMedium,
-                color = colors.onSurfaceVariant,
-            )
+            // This used to be ProgressWave(progress = 0.5f): a bar frozen at half
+            // full while the real work was at 3 % or 97 %. Now it is the actual
+            // figure, and while the first measurement is missing it is an honest
+            // indeterminate band instead of a made-up number.
+            SoftCard {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = stringResource(R.string.result_working),
+                        style = MaterialTheme.typography.titleSmall,
+                        modifier = Modifier.weight(1f),
+                    )
+                    if (state.measurable) {
+                        Text(
+                            text = formatters.percent((state.progress * 100f).roundToInt()),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = colors.tertiary,
+                        )
+                    }
+                }
+                Box(Modifier.padding(top = 10.dp, bottom = 8.dp)) {
+                    ProgressWave(
+                        progress = state.progress,
+                        indeterminate = !state.measurable,
+                    )
+                }
+                Text(
+                    text = stringResource(R.string.result_working_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSurfaceVariant,
+                )
+            }
         }
         PrimaryAction(text = stringResource(R.string.result_done), onClick = onDone)
     }

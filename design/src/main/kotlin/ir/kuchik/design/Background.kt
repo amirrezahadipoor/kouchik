@@ -1,93 +1,79 @@
 package ir.kuchik.design
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
-import androidx.compose.ui.graphics.nativeCanvas
-import android.graphics.Paint
-import android.graphics.RuntimeShader
-import android.os.Build
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalDensity
 
-private const val AURORA_AGSL = """
-uniform float2 size;
-uniform float t;
-uniform float3 c1;
-uniform float3 c2;
-
-half4 main(float2 p) {
-    float2 u = p / size;
-    float w = sin(u.x * 3.0 + t) * 0.5 + 0.5;
-    float v = cos(u.y * 2.5 - t * 0.7) * 0.5 + 0.5;
-    float3 mixed = mix(c1, c2, w * v);
-    float vignette = 1.0 - 0.45 * length(u - float2(0.5));
-    return half4(half3(mixed * vignette), 1.0);
-}
-"""
-
-private val TopColor = Color(0xFF1A1F47)
-private val BottomColor = Color(0xFF5A39A6)
-
+/**
+ * The calm backdrop.
+ *
+ * It used to be a full-screen `RuntimeShader` that moved forever: on a 3 GB phone
+ * that is a per-frame AGSL pass over the whole window for a background nobody
+ * looks at, and an endlessly drifting purple wash reads cheap rather than premium.
+ * Now it is one vertical gradient plus two very low-alpha blooms, drawn once. Two
+ * colours, no animation, no GPU cost - and the content is what stands out.
+ */
 @Composable
 fun AuroraBackground(
     modifier: Modifier = Modifier,
-    topColor: Color = TopColor,
-    bottomColor: Color = BottomColor,
+    topColor: Color = Color(0xFFFBF8F3),
+    bottomColor: Color = Color(0xFFEFE8FA),
     content: @Composable BoxScope.() -> Unit,
 ) {
-    val reduce = LocalReduceMotion.current
-    val transition = rememberInfiniteTransition(label = "aurora")
-    val time by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 20_000, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart,
-        ),
-        label = "auroraTime",
-    )
-    val shader = remember(topColor, bottomColor) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) RuntimeShader(AURORA_AGSL) else null
-    }
-    val paint = remember { Paint() }
+    val accents = LocalKuchikAccents.current
+    val density = LocalDensity.current
+    val bloom = remember(accents, density) { 1f }
 
     Box(
         modifier = modifier
             .fillMaxSize()
             .drawBehind {
-                val phase = if (reduce) 0f else time * 6.2831855f
-                if (shader != null) {
-                    shader.setFloatUniform("size", size.width, size.height)
-                    shader.setFloatUniform("t", phase)
-                    shader.setFloatUniform("c1", topColor.red, topColor.green, topColor.blue)
-                    shader.setFloatUniform("c2", bottomColor.red, bottomColor.green, bottomColor.blue)
-                    paint.shader = shader
-                    drawIntoCanvas { canvas ->
-                        canvas.nativeCanvas.drawRect(0f, 0f, size.width, size.height, paint)
-                    }
-                } else {
-                    drawRect(
-                        brush = Brush.linearGradient(
-                            colors = listOf(topColor, bottomColor),
-                            start = Offset(0f, 0f),
-                            end = Offset(size.width, size.height),
-                        ),
-                    )
-                }
+                drawRect(
+                    brush = Brush.verticalGradient(
+                        colors = listOf(topColor, bottomColor),
+                    ),
+                )
+                // One warm bloom high up, one violet bloom low: enough to keep the
+                // surface from looking like a flat rectangle, quiet enough to read
+                // text on top of it.
+                val gold = accents.gold.copy(alpha = if (accents.isDark) 0.10f else 0.07f)
+                val violet = accents.glow.copy(alpha = if (accents.isDark) 0.14f else 0.10f)
+                val radius = size.minDimension * 0.9f * bloom
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(gold, Color.Transparent),
+                        center = Offset(size.width * 0.82f, size.height * 0.06f),
+                        radius = radius,
+                    ),
+                    radius = radius,
+                    center = Offset(size.width * 0.82f, size.height * 0.06f),
+                )
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(violet, Color.Transparent),
+                        center = Offset(size.width * 0.12f, size.height * 0.92f),
+                        radius = radius * 1.1f,
+                    ),
+                    radius = radius * 1.1f,
+                    center = Offset(size.width * 0.12f, size.height * 0.92f),
+                )
+                // A hairline of light along the top edge gives the sheet an edge.
+                drawRect(
+                    brush = Brush.verticalGradient(
+                        colors = listOf(accents.hairline, Color.Transparent),
+                    ),
+                    topLeft = Offset.Zero,
+                    size = Size(size.width, size.height * 0.12f),
+                )
             },
         content = content,
     )

@@ -41,4 +41,5 @@
     <string name="image_target">Size cap</string>
     <string name="image_target_none">No cap</string>
     <string name="image_no_gain">This photo is already smaller than that; the original would be kept.</string>
+    <string name="image_working">Shrinking…</string>
 </resources>

@@ -12,13 +12,16 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import ir.kuchik.core.data.JobQueue
 import ir.kuchik.core.data.JobRepository
+import ir.kuchik.core.data.Progress
 import ir.kuchik.core.data.MediaGraph
 import ir.kuchik.core.data.summary
 import ir.kuchik.core.model.Job
 import ir.kuchik.core.model.JobState
 import ir.kuchik.core.model.ResultSummary
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
@@ -35,6 +38,7 @@ data class ResultFile(
 class ResultViewModel(
     private val repo: JobRepository,
     private val resolver: ContentResolver,
+    private val queue: JobQueue,
     private val ids: Set<Long>,
 ) : ViewModel() {
 
@@ -44,16 +48,25 @@ class ResultViewModel(
         val jobs: List<Job> = emptyList(),
         val files: List<ResultFile> = emptyList(),
         val running: Boolean = false,
+        /** Real progress of the jobs this screen is watching, 0..1. */
+        val progress: Float = 0f,
+        /** At least one job is running and has reported a number. */
+        val measurable: Boolean = false,
     )
 
-    val state = repo.observeJobs()
-        .map { list -> list.filter { it.id in ids } }
-        .map { jobs ->
+    val state = combine(repo.observeJobs(), queue.liveProgress) { all, live ->
+        all.filter { it.id in ids } to live
+    }
+        .map { (jobs, live) ->
             UiState(
                 summary = jobs.summary(),
                 jobs = jobs,
                 files = jobs.mapNotNull { job -> job.toResultFile() },
-                running = jobs.any { it.state is JobState.Queued || it.state is JobState.Running },
+                running = Progress.activeCount(jobs) > 0,
+                progress = Progress.overall(jobs, live),
+                measurable = jobs.any { job ->
+                    job.state is JobState.Running && (live[job.id] ?: (job.state as JobState.Running).p) > 0f
+                },
             )
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), UiState())
@@ -98,6 +111,7 @@ class ResultViewModel(
                     ResultViewModel(
                         repo = MediaGraph.jobs,
                         resolver = app.contentResolver,
+                        queue = MediaGraph.queue,
                         ids = ids,
                     )
                 }

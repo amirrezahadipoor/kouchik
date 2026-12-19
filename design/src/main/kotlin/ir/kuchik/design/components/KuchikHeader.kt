@@ -13,7 +13,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -43,7 +42,7 @@ fun KuchikHeader(
         ) {
             Text(
                 text = stringResource(R.string.kuchik_back),
-                style = MaterialTheme.typography.labelLarge,
+                style = MaterialTheme.typography.labelMedium,
             )
         }
         Text(
@@ -53,8 +52,7 @@ fun KuchikHeader(
                 .weight(1f)
                 .padding(start = 4.dp)
                 .asHeading(),
-            letterSpacing = (-0.2).sp,
-            maxLines = 2,
+            maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
         trailing?.invoke()

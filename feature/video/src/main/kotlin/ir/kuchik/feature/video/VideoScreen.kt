@@ -40,6 +40,7 @@ import ir.kuchik.design.components.KuchikHeader
 import ir.kuchik.design.components.PillSlider
 import ir.kuchik.design.components.PrimaryAction
 import ir.kuchik.design.components.ResultBadge
+import ir.kuchik.design.components.SectionTitle
 import ir.kuchik.design.components.SegmentedChoice
 import ir.kuchik.design.components.SoftCard
 import ir.kuchik.design.rememberFormatters
@@ -121,7 +122,7 @@ fun VideoScreen(uri: String, onBack: () -> Unit, onDone: (String) -> Unit = {}) 
             }
         }
 
-        SectionTitle(R.string.video_target)
+        SectionHeading(R.string.video_target)
         SegmentedChoice(
             options = TARGETS,
             selected = state.targetBytes,
@@ -130,14 +131,14 @@ fun VideoScreen(uri: String, onBack: () -> Unit, onDone: (String) -> Unit = {}) 
         )
 
         if (state.pro) {
-            SectionTitle(R.string.video_codec)
+            SectionHeading(R.string.video_codec)
             SegmentedChoice(
                 options = VID_CODECS,
                 selected = state.codec,
                 onSelect = { viewModel.onIntent(VideoViewModel.Intent.Codec(it)) },
                 label = { codecLabels.getValue(it) },
             )
-            SectionTitle(R.string.video_resolution)
+            SectionHeading(R.string.video_resolution)
             SegmentedChoice(
                 options = heights,
                 selected = state.height ?: info?.shortSide ?: heights.first(),
@@ -168,7 +169,7 @@ fun VideoScreen(uri: String, onBack: () -> Unit, onDone: (String) -> Unit = {}) 
                     }
                 }
             }
-            SectionTitle(R.string.video_audio)
+            SectionHeading(R.string.video_audio)
             SegmentedChoice(
                 options = AUDIO_MODES,
                 selected = state.audio,
@@ -226,14 +227,16 @@ fun VideoScreen(uri: String, onBack: () -> Unit, onDone: (String) -> Unit = {}) 
                 askNotifications()
                 viewModel.onIntent(VideoViewModel.Intent.Compress)
             },
-            enabled = !state.busy && info != null,
+            enabled = info != null,
+            loading = state.busy,
+            loadingText = stringResource(R.string.video_working),
         )
     }
 }
 
 @Composable
-private fun SectionTitle(@StringRes id: Int) {
-    Text(text = stringResource(id), style = MaterialTheme.typography.titleMedium)
+private fun SectionHeading(@StringRes id: Int) {
+    SectionTitle(text = stringResource(id))
 }
 
 @StringRes
