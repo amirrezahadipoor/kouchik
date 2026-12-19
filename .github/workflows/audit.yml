@@ -61,8 +61,10 @@ jobs:
           for i in $(seq 1 10); do
             echo "::group::pass $i of 10"
             python3 tools/audit.py
-            ./gradlew :core:model:testDebugUnitTest --stacktrace
-            ./gradlew :app:testDebugUnitTest \
+            # --rerun is the point: without it Gradle marks the tasks UP-TO-DATE after
+            # the first pass and the other nine prove nothing.
+            ./gradlew :core:model:testDebugUnitTest --rerun --stacktrace
+            ./gradlew :app:testDebugUnitTest --rerun \
               --tests "ir.kuchik.app.UiSmokeTest" \
               -Dkuchik.pass="$i" --stacktrace
             echo "pass $i green"

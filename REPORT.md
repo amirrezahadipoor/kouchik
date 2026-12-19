@@ -216,3 +216,18 @@
 **امضا و CI.** ورک‌فلوی `Android` روی هر push: تست واحد → `assembleRelease` با R8 → تأیید امضا با `apksigner verify` → آپلود artifact. کلید RSA-4096/PKCS12 در مخزن **نیست**؛ فقط به‌صورت GitHub Secret رمزنگاری‌شده (`KEYSTORE_BASE64` و سه مقدار دیگر) و یک نسخهٔ لوکال در `keys/` که فقط صاحب پروژه دارد. اثر انگشت گواهی: `CE:E1:09:C3:49:01:79:D3:4F:A2:C2:3A:AE:FD:30:BD:A6:D2:D1:88:12:DD:8F:CB:CE:A2:D4:5F:56:A5:48:79`.
 
 **سه باگ که فقط با بیلد release/CI معلوم شدند** (بیلد debug هر سه را پنهان می‌کرد): پرچم‌های نامعتبر در `baseline-prof.txt`، نام بستهٔ پلتفرم (`android-37.2` نه `android-37`)، و قواعد R8 برای Workerها.
+
+
+## ریشهٔ کرش سراسری (مرحله ۲۱)
+
+`KuchikRipple` یک `IndicationNodeFactory` دست‌ساز بود که انیمیشن موج را در
+`CoroutineScope(Dispatchers.Main.immediate)` اجرا می‌کرد. این scope `MonotonicFrameClock` ندارد،
+پس `Animatable.animateTo` بلافاصله `IllegalStateException` می‌داد — یعنی **اولین لمس در هر
+صفحه** اپ را می‌بست. با `ripple()` استاندارد جایگزین شد.
+
+درس: انیمیشن Compose را فقط در scope ای اجرا کنید که ساعت فریم دارد (کامپوزیشن،
+`LaunchedEffect`، `rememberCoroutineScope`، یا نود خودِ Compose). `Dispatchers.Main` کافی نیست.
+
+**چرا تست‌های واحد قبلی این را نگرفتند؟** چون هیچ‌کدام UI را اجرا نمی‌کردند. حالا
+`UiSmokeTest` با Robolectric رابط واقعی را روی JVM رندر می‌کند، روی ۱۰ شکل دستگاه، با کلیک
+واقعی روی «بعدی» — و در CI ده بار پشت سر هم اجرا می‌شود (`--rerun`).

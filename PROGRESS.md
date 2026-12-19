@@ -335,3 +335,59 @@ JDK 21 → `platforms;android-37.2` → کش گریدل → **تست واحد** 
 4. **R8 و Workerها**: قاعدهٔ اختصاصی فقط دو Worker را نگه می‌داشت؛ حالا `-keep class * extends androidx.work.ListenableWorker/CoroutineWorker` تا Worker تازه هم بعد از minify زنده بماند.
 
 - اعتبارسنجی: اجرای گیت‌هاب **success** — تست واحد، بیلد، و `apksigner verify` با اثر انگشت مطابق کلید لوکال (v2/v3 true)؛ `:app:compileDebugKotlin` هم لوکال سبز.
+
+## مرحله ۲۱ — کرش سراسری، زبان فارسی پیش‌فرض، و تعادل رنگ/تایپوگرافی ✅
+
+### الف) کرش: یک باگ، همه‌جا
+
+گزارش شما دقیق بود. ریشه پیدا شد و **یک خط** بود:
+
+```
+IllegalStateException: A MonotonicFrameClock is not available in this CoroutineContext
+    at ir.kuchik.design.RippleNode$1$1$1.invokeSuspend(Ripple.kt:65)
+```
+
+`KuchikRipple` یک `IndicationNodeFactory` دست‌ساز بود که انیمیشن موج را از
+`CoroutineScope(Dispatchers.Main.immediate)` اجرا می‌کرد. آن scope **ساعت فریم Compose را ندارد**،
+و `Animatable.animateTo` بدون `MonotonicFrameClock` بلافاصله throw می‌کند. نتیجه: **اولین لمس
+در هر صفحه** — «بعدی» آنبوردینگ، هر کارت، هر سگمنت — اپ را می‌بست. صفحه‌ها سالم باز می‌شدند،
+به همین دلیل به‌نظر می‌رسید بعضی جاها کار می‌کند و بعضی جاها نه.
+
+- [x] `Ripple.kt` بازنویسی شد: `ripple()` استاندارد Material، که موج را از ساعت فریم نود رسم می‌کند.
+- [x] حس «فشرده شدن» از دست نرفت: `Modifier.pressScale` همان است و در کامپوزیشن اجرا می‌شود (ساعت فریم دارد).
+- [x] جست‌وجوی سراسری برای همان الگو: تنها همین یک مورد در کل پروژه بود (`CoroutineScope(` + `Dispatchers.Main`).
+
+**چطور پیدا شد؟** با همان چیزی که خواستید: ورک‌فلوی گیت‌هاب. یک تست Robolectric نوشتم که
+رابط واقعی را روی JVM رندر می‌کند، دکمهٔ «بعدی» را **واقعاً کلیک** می‌کند و روی ۱۰ شکل دستگاه
+تکرار می‌شود. هیچ تحلیل ایستایی این را نمی‌دید؛ اولین اجرای تست، همان استثنا را در **۱۰ پاس از ۱۰ پاس** داد.
+
+### ب) زبان پیش‌فرض فارسی
+
+- [x] `AppSettings.language` از `SYSTEM` به `PERSIAN` تغییر کرد: روی گوشی آلمانی هم اپ فارسی باز می‌شود. «سیستم» به‌عنوان یک انتخاب دستی سر جایش هست.
+- [x] ارقام فارسی (پیش‌فرض true) و چیدمان RTL از همان مسیر فعال می‌شوند.
+
+### ج) تعادل رنگ و فونت
+
+- [x] **حذف اکسنت سوم**: `secondary` از فیروزه‌ای (`#1F6F6B`) به بنفش-خاکستری (`#5A5370` / `#C7C0DA`) رفت. قانون جدید: **بنفش = کنش، طلا = پاداش، بقیه خنثی**. سه رنگِ هم‌وزن چیزی است که «نامتعادل» حس می‌شود.
+- [x] **نردبان وزن فونت**: قبلاً تقریباً همه‌چیز ۶۰۰ بود و سلسله‌مراتب تخت به‌نظر می‌رسید. حالا display **۸۰۰**، headline **۷۰۰**، title **۶۰۰**، body **۴۰۰**، label **۷۰۰**؛ و line-heightها کمی بازتر شدند.
+- [x] کنتراست WCAG همهٔ جفت‌های متن/پس‌زمینه در روشن و تاریک **ماشینی** سنجیده می‌شود (`tools/audit.py`)، با آستانهٔ ۴٫۵:۱ — و همه سبزند.
+
+### د) ورک‌فلوی «۱۰ پاس سخت‌گیر» (`.github/workflows/audit.yml`)
+
+هر push روی `main`:
+1. `tools/audit.py` — ۹ قاعدهٔ سخت: هم‌ارزی رشته‌های fa/en (و تعداد آرگومان‌های format)، متن هاردکد فارسی، `!!`/`GlobalScope`/`runBlocking`، مجوزهای manifest، پیش‌فرض زبان، کامل‌بودن مهاجرت‌های Room، اندازه‌های ثابت، کنتراست.
+2. `:app:lintDebug` — **strict** (`abortOnError`), بدون `continue-on-error`.
+3. `assembleDebug`.
+4. **۱۰ پاس پشت سر هم** با `--rerun` (تا تسک‌ها UP-TO-DATE نشوند): قاعده‌ها + تست واحد + رندر واقعی UI روی ۱۰ دستگاه:
+   ۳۲۰dp روشن، ۳۲۰dp تاریک، ۳۶۰dp، ۴۱۱dp تاریک، ۴۱۱dp AMOLED، تبلت ۶۰۰dp، لنداسکیپ ۶۴۰×۳۶۰، انگلیسی ۳۶۰dp، ۸۴۰dp بازشده، ۴۸۰×۱۰۰۰ تاریک.
+
+- نتیجهٔ آخرین اجرا: **۱۰/۱۰ سبز** — https://github.com/amirrezahadipoor/kouchik/actions/runs/50517602438
+
+### ه) یافته‌های lint که بسته شد
+
+| یافته | نوع | رفع |
+|---|---|---|
+| `MissingClass: androidx.work.impl.foreground.SystemForegroundService` | خطا | کلاس در وابستگی گذراست؛ با دلیل مستند `tools:ignore` شد |
+| `DataExtractionRules` | هشدار واقعی | `data_extraction_rules.xml`: نه بکاپ ابری، نه انتقال دستگاه‌به‌دستگاه |
+| `ChromeOsAbiSupport` | هشدار واقعی | `x86_64` به `abiFilters` اضافه شد — کروم‌بوک و امولاتور |
+| `RedundantLabel` / `ObsoleteSdkInt` / `UnusedAttribute` | پاکیزگی | label تکراری حذف، `mipmap-anydpi`، `tools:targetApi="33"` |
