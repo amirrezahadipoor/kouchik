@@ -9,9 +9,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -64,7 +63,7 @@ class UiSmokeTest {
     fun pass01_small_persian_light() = fullPass(ThemeMode.LIGHT)
 
     @Test
-    @Config(qualifiers = "fa-rIR-w320dp-h640dp-hdpi-night")
+    @Config(qualifiers = "fa-rIR-w320dp-h640dp-night-hdpi")
     fun pass02_small_persian_dark() = fullPass(ThemeMode.DARK)
 
     @Test
@@ -72,7 +71,7 @@ class UiSmokeTest {
     fun pass03_mid_persian_light() = fullPass(ThemeMode.LIGHT)
 
     @Test
-    @Config(qualifiers = "fa-rIR-w411dp-h891dp-xxhdpi-night")
+    @Config(qualifiers = "fa-rIR-w411dp-h891dp-night-xxhdpi")
     fun pass04_pixel_persian_dark() = fullPass(ThemeMode.DARK)
 
     @Test
@@ -84,7 +83,7 @@ class UiSmokeTest {
     fun pass06_tablet_persian() = fullPass(ThemeMode.LIGHT)
 
     @Test
-    @Config(qualifiers = "fa-rIR-w640dp-h360dp-hdpi-land")
+    @Config(qualifiers = "fa-rIR-w640dp-h360dp-land-hdpi")
     fun pass07_landscape_persian() = fullPass(ThemeMode.DARK)
 
     @Test
@@ -96,7 +95,7 @@ class UiSmokeTest {
     fun pass09_expanded_persian() = fullPass(ThemeMode.LIGHT)
 
     @Test
-    @Config(qualifiers = "fa-rIR-w480dp-h1000dp-xxhdpi-night")
+    @Config(qualifiers = "fa-rIR-w480dp-h1000dp-night-xxhdpi")
     fun pass10_tall_persian_dark() = fullPass(ThemeMode.DARK)
 
     // -------------------------------------------------------------------- the pass
@@ -124,10 +123,14 @@ class UiSmokeTest {
 
         // The onboarding flow is where the reported crash lived: press the primary
         // action until the last page finishes. Any exception fails the test.
-        repeat(3) {
-            rule.onAllNodes(hasClickAction()).onLast().performClick()
+        val next = rule.activity.getString(R.string.onboarding_next)
+        val start = rule.activity.getString(R.string.onboarding_start)
+        repeat(2) {
+            rule.onNodeWithText(next).performClick()
             rule.waitForIdle()
         }
+        rule.onNodeWithText(start).performClick()
+        rule.waitForIdle()
         assertTrue("onboarding never reported completion", finished)
     }
 }
