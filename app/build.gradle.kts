@@ -85,12 +85,29 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    testOptions {
+        unitTests {
+            // Robolectric renders the real UI on the JVM in CI: no device, no emulator,
+            // but real layout, real text measurement and real clicks.
+            isIncludeAndroidResources = true
+            isReturnDefaultValues = false
+        }
+    }
+
     packaging {
         resources.excludes += setOf("/META-INF/{AL2.0,LGPL2.1}", "/META-INF/*.version")
     }
 }
 
 dependencies {
+    testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
+    testImplementation(libs.androidx.test.ext.junit)
+    testImplementation(platform(libs.compose.bom))
+    testImplementation(libs.compose.ui.test.junit4)
+    debugImplementation(libs.compose.ui.test.manifest)
+
     implementation(project(":design"))
     implementation(project(":core:model"))
     implementation(project(":core:media"))

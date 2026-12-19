@@ -9,7 +9,8 @@ enum class AppLanguage(val tag: String) {
 }
 
 data class AppSettings(
-    val language: AppLanguage = AppLanguage.SYSTEM,
+    /** Persian is the product's language; SYSTEM is an opt-in, not the default. */
+    val language: AppLanguage = AppLanguage.PERSIAN,
     val theme: ThemeMode = ThemeMode.SYSTEM,
     val proMode: Boolean = false,
     val persianDigits: Boolean = true,

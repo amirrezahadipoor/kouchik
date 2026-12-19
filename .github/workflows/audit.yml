@@ -1,0 +1,87 @@
+name: Strict audit
+
+# Ten consecutive, identical, strict passes over the whole project.
+# Every pass runs: static rules -> unit tests -> real UI rendering on a different
+# device shape. A single finding in a single pass fails the workflow.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "0 3 * * 1"
+
+concurrency:
+  group: audit-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -Dkotlin.daemon.jvm.options=-Xmx2g"
+
+jobs:
+  audit:
+    name: 10× strict audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: JDK 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "platforms;android-37.2 build-tools;37.0.0 platform-tools"
+
+      - name: Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          validate-wrappers: false
+
+      - name: Static rules (fail fast)
+        run: python3 tools/audit.py
+
+      - name: Android Lint (report)
+        continue-on-error: true
+        run: ./gradlew :app:lintDebug --stacktrace
+
+      - name: Compile everything
+        run: ./gradlew :app:assembleDebug --stacktrace
+
+      - name: Ten strict passes
+        run: |
+          set -euo pipefail
+          for i in $(seq 1 10); do
+            echo "::group::pass $i of 10"
+            python3 tools/audit.py
+            ./gradlew :core:model:testDebugUnitTest --stacktrace
+            ./gradlew :app:testDebugUnitTest \
+              --tests "ir.kuchik.app.UiSmokeTest" \
+              -Dkuchik.pass="$i" --stacktrace
+            echo "pass $i green"
+            echo "::endgroup::"
+          done
+          echo "### All 10 passes are green" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-reports-${{ github.sha }}
+          path: |
+            app/build/reports/tests/**
+            app/build/reports/lint-results-debug.html
+            app/build/reports/lint-results-debug.txt
+            core/model/build/reports/tests/**
+            core/model/build/test-results/**
+            app/build/test-results/**
+          if-no-files-found: warn
+          retention-days: 14
