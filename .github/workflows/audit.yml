@@ -49,8 +49,7 @@ jobs:
       - name: Static rules (fail fast)
         run: python3 tools/audit.py
 
-      - name: Android Lint (report)
-        continue-on-error: true
+      - name: Android Lint (strict)
         run: ./gradlew :app:lintDebug --stacktrace
 
       - name: Compile everything

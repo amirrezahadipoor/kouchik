@@ -31,7 +31,7 @@ android {
         targetSdk = 37
         versionCode = 1
         versionName = "1.0.0"
-        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
     }
 
     buildFeatures {
@@ -83,6 +83,13 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError = true
+        checkReleaseBuilds = true
+        // Dependency freshness is noise in a strict build; real defects are not.
+        disable += setOf("GradleDependency", "NewerVersionAvailable")
     }
 
     testOptions {
