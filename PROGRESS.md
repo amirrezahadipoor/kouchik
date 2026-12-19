@@ -447,3 +447,10 @@ IllegalStateException: A MonotonicFrameClock is not available in this CoroutineC
 
 `app/src/test/kotlin/ir/kuchik/app/PlanTest.kt` — ۱۸ تست: عدم بزرگ‌نمایی، حفظ نسبت پرتره، سقف fps، بیت‌ریت واقعی ۱۰۸۰p، عدم باد کردن بیت‌ریت منبع، تبدیل بودجهٔ بایت به بیت‌ریت، کف کیفیت، کلمپ سقف حجم، «اصل ماند» و نام فایل با فرمت واقعی.
 
+
+### ط) شاهد CI (واقعی، نه ادعا)
+
+- **Strict audit — اجرای `50529071052` روی `c50deb5`: موفق.** هر ۱۰ پاس سبز؛ در هر پاس `tools/audit.py` + `:core:model:testDebugUnitTest` + `:app:testDebugUnitTest` با **هر دو** سوئیت (`UiSmokeTest` و `PlanTest`). آندروید لینت strict و `:app:assembleDebug` هم پیش از آن سبز شدند.
+- **Android — اجرای `50529071095` روی `c50deb5`: موفق** (APK ساین‌شده).
+- نکتهٔ مهم: تا پیش از این، فیلتر `--tests` فقط `UiSmokeTest` را اجرا می‌کرد و تست‌های عددی تازه هرگز در CI اجرا نمی‌شدند. فیلتر اصلاح شد؛ حالا ۱۸ تست `PlanTest` در هر ۱۰ پاس واقعاً اجرا می‌شوند.
+- **هشدار صادقانه:** هیچ‌کدام از این‌ها آزمایش روی دستگاه واقعی نیست. مسیرهای `MediaStoreSaver` (اندروید ۸/۹)، `AnimatedImages` و `Presentation.createForWidthAndHeight` هنوز روی گوشی اجرا نشده‌اند؛ چک‌لیست `QA.md` بخش ۱ برای همین نوشته شده.
