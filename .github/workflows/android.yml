@@ -30,7 +30,7 @@ jobs:
         uses: actions/checkout@v5
 
       - name: JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "21"
@@ -38,12 +38,14 @@ jobs:
       - name: Android SDK
         uses: android-actions/setup-android@v3
         with:
-          packages: "platforms;android-37 build-tools;37.0.0 platform-tools"
+          packages: |
+            platforms;android-37.2
+            build-tools;37.0.0
+            platform-tools
 
       - name: Gradle cache
         uses: gradle/actions/setup-gradle@v4
         with:
-          cache-encryption-key: ${{ secrets.GRADLE_CACHE_KEY }}
           validate-wrappers: false
 
       - name: Unit tests
