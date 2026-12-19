@@ -123,8 +123,10 @@ class UiSmokeTest {
 
         // The onboarding flow is where the reported crash lived: press the primary
         // action until the last page finishes. Any exception fails the test.
-        val next = rule.activity.getString(R.string.onboarding_next)
-        val start = rule.activity.getString(R.string.onboarding_start)
+        // nonTransitiveRClass: the app R class has no ids for feature-module strings,
+        // so resolve them by name through the merged resources.
+        val next = label("onboarding_next")
+        val start = label("onboarding_start")
         repeat(2) {
             rule.onNodeWithText(next).performClick()
             rule.waitForIdle()
@@ -132,6 +134,16 @@ class UiSmokeTest {
         rule.onNodeWithText(start).performClick()
         rule.waitForIdle()
         assertTrue("onboarding never reported completion", finished)
+    }
+
+    private fun label(name: String): String {
+        val id = rule.activity.resources.getIdentifier(
+            name,
+            "string",
+            rule.activity.packageName,
+        )
+        check(id != 0) { "missing string resource: $name" }
+        return rule.activity.getString(id)
     }
 }
 
