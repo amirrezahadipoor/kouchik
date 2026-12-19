@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="video_title">Video</string>
+    <string name="video_back">Back</string>
+    <string name="video_size">Size</string>
+    <string name="video_estimate">Estimate</string>
+    <string name="video_duration">Length</string>
+    <string name="video_codec">Codec</string>
+    <string name="video_codec_h264">H.264</string>
+    <string name="video_codec_hevc">HEVC</string>
+    <string name="video_codec_av1">AV1</string>
+    <string name="video_resolution">Resolution</string>
+    <string name="video_bitrate">Bitrate %1$s kbps</string>
+    <string name="video_audio">Audio</string>
+    <string name="video_audio_keep">Keep</string>
+    <string name="video_audio_remove">Remove</string>
+    <string name="video_audio_64">64k</string>
+    <string name="video_audio_96">96k</string>
+    <string name="video_audio_128">128k</string>
+    <string name="video_speed">Speed ×%1$s</string>
+    <string name="video_hdr">Convert HDR to SDR</string>
+    <string name="video_hdr_body">Tone mapping keeps colors right on SDR screens.</string>
+    <string name="video_compress">Compress this video</string>
+    <string name="video_error">Something went wrong while reading this video.</string>
+    <string name="video_error_corrupt">This video looks damaged and cannot be decoded.</string>
+    <string name="video_missing_title">No video</string>
+    <string name="video_missing_body">Pick a video from the home screen to start.</string>
+</resources>

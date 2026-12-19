@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="video_title">ویدیو</string>
+    <string name="video_back">بازگشت</string>
+    <string name="video_size">حجم</string>
+    <string name="video_estimate">تخمین</string>
+    <string name="video_duration">مدت</string>
+    <string name="video_codec">کدک</string>
+    <string name="video_codec_h264">H.264</string>
+    <string name="video_codec_hevc">HEVC</string>
+    <string name="video_codec_av1">AV1</string>
+    <string name="video_resolution">رزولوشن</string>
+    <string name="video_bitrate">بیت‌ریت %1$s کیلوبیت</string>
+    <string name="video_audio">صدا</string>
+    <string name="video_audio_keep">حفظ</string>
+    <string name="video_audio_remove">حذف</string>
+    <string name="video_audio_64">۶۴ کیلوبیت</string>
+    <string name="video_audio_96">۹۶ کیلوبیت</string>
+    <string name="video_audio_128">۱۲۸ کیلوبیت</string>
+    <string name="video_speed">سرعت ×%1$s</string>
+    <string name="video_hdr">تبدیل HDR به SDR</string>
+    <string name="video_hdr_body">نقشه‌برداری تُن رنگ‌ها را روی نمایشگرهای SDR درست نگه می‌دارد.</string>
+    <string name="video_compress">حجم این ویدیو را کم کن</string>
+    <string name="video_error">هنگام خواندن این ویدیو مشکلی پیش آمد.</string>
+    <string name="video_error_corrupt">این ویدیو آسیب‌دیده است و قابل خواندن نیست.</string>
+    <string name="video_missing_title">ویدیویی انتخاب نشده</string>
+    <string name="video_missing_body">برای شروع از صفحهٔ اصلی یک ویدیو انتخاب کن.</string>
+</resources>

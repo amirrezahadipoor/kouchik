@@ -1,0 +1,29 @@
+# --- build output -----------------------------------------------------------
+build/
+*/build/
+**/build/
+.gradle/
+**/.gradle/
+.kotlin/
+**/.kotlin/
+local.properties
+captures/
+*.hprof
+
+# --- signed keys (never, ever in git) --------------------------------------
+keys/
+*.jks
+*.keystore
+keystore.properties
+*.p12
+*.pepk
+
+# --- IDE / OS ---------------------------------------------------------------
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+
+# --- misc -------------------------------------------------------------------
+*.log
+.arena/

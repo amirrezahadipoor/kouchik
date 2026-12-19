@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="image_title">Photo</string>
+    <string name="image_back">Back</string>
+    <string name="image_original">Original</string>
+    <string name="image_estimate">Estimate</string>
+    <string name="image_dimensions">Pixels</string>
+    <string name="image_quality">Quality %1$s</string>
+    <string name="image_quality_label">Quality</string>
+    <string name="image_estimating">Estimating size…</string>
+    <string name="image_compress">Compress this photo</string>
+    <string name="image_error">Something went wrong while reading this file.</string>
+    <string name="image_error_corrupt">This file looks damaged and cannot be decoded.</string>
+    <string name="preset_high">High</string>
+    <string name="preset_balanced">Balanced</string>
+    <string name="preset_smallest">Max compression</string>
+    <string name="preset_messenger">Messenger</string>
+    <string name="preset_email">Email</string>
+    <string name="preset_web">Web</string>
+    <string name="compare_handle">Comparison handle</string>
+    <string name="crop_area">Crop area</string>
+    <string name="crop_handle">Crop handle</string>
+    <string name="image_format">Format</string>
+    <string name="image_exif">Metadata</string>
+    <string name="image_watermark">Watermark</string>
+    <string name="image_watermark_hint">Type a label</string>
+    <string name="format_jpeg">JPEG</string>
+    <string name="format_webp">WebP</string>
+    <string name="format_webp_lossless">WebP LL</string>
+    <string name="format_png">PNG</string>
+    <string name="format_heic">HEIC</string>
+    <string name="exif_keep">Keep all</string>
+    <string name="exif_strip_gps">No GPS</string>
+    <string name="exif_strip_all">Strip all</string>
+    <string name="corner_top_start">Top start</string>
+    <string name="corner_top_end">Top end</string>
+    <string name="corner_bottom_start">Bottom start</string>
+    <string name="corner_bottom_end">Bottom end</string>
+    <string name="image_missing_title">No photo</string>
+    <string name="image_missing_body">Pick a photo from the home screen to start.</string>
+</resources>

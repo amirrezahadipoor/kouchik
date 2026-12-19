@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">تنظیمات</string>
+    <string name="settings_language">زبان</string>
+    <string name="settings_language_system">سیستم</string>
+    <string name="settings_language_fa">فارسی</string>
+    <string name="settings_language_en">انگلیسی</string>
+    <string name="settings_theme">ظاهر</string>
+    <string name="settings_theme_system">سیستم</string>
+    <string name="settings_theme_light">روشن</string>
+    <string name="settings_theme_dark">تیره</string>
+    <string name="settings_theme_amoled">مشکی آمولد</string>
+    <string name="settings_dynamic_color">رنگ‌های پویا</string>
+    <string name="settings_persian_digits">ارقام فارسی</string>
+    <string name="settings_pro_mode">حالت حرفه‌ای</string>
+    <string name="settings_pro_mode_body">پنل‌های پیشرفته، پریست‌های سفارشی و ابزارهای استخراج را باز می‌کند.</string>
+    <string name="settings_default_preset">پریست پیش‌فرض</string>
+    <string name="settings_privacy_title">خصوصی از پایه</string>
+    <string name="settings_privacy_body">کوچیک دسترسی اینترنت، تحلیلگر و پشتیبان‌گیری ندارد؛ همه‌چیز روی همین گوشی اجرا می‌شود.</string>
+    <string name="preset_high">کیفیت بالا</string>
+    <string name="preset_balanced">متعادل</string>
+    <string name="preset_smallest">نهایت فشرده‌سازی</string>
+    <string name="preset_messenger">پیام‌رسان</string>
+    <string name="preset_email">ایمیل</string>
+    <string name="preset_web">وب</string>
+</resources>

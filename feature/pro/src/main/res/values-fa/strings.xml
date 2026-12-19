@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pro_dash_title">فضای آزادشده</string>
+    <string name="pro_dash_saved">مجموع کاهش حجم</string>
+    <string name="pro_dash_percent">%1$s%% کمتر از فایل‌های اصلی</string>
+    <string name="pro_dash_files">تعداد فایل</string>
+    <string name="pro_dash_before">قبل</string>
+    <string name="pro_dash_after">بعد</string>
+    <string name="pro_dash_recent">نتیجه‌های اخیر</string>
+    <string name="pro_dash_empty_title">هنوز نتیجه‌ای نیست</string>
+    <string name="pro_dash_empty_body">برای پر شدن این داشبورد چند عکس یا ویدیو را فشرده کن.</string>
+    <string name="pro_presets_title">پریست‌های سفارشی</string>
+    <string name="pro_preset_hint">نام پریست</string>
+    <string name="pro_preset_save">ذخیرهٔ تنظیمات فعلی به‌عنوان پریست</string>
+    <string name="pro_preset_delete">حذف</string>
+    <string name="pro_preset_empty_title">پریست سفارشی نداری</string>
+    <string name="pro_preset_empty_body">تنظیماتی را که بیشتر استفاده می‌کنی ذخیره کن و با یک ضربه دوباره به کار ببر.</string>
+    <string name="pro_preset_share">اشتراک پریست‌ها</string>
+    <string name="pro_preset_export">خروجی JSON</string>
+    <string name="pro_preset_import">ورود</string>
+    <string name="pro_preset_import_hint">JSON خروجی‌گرفته را اینجا بچسبان</string>
+    <string name="pro_preset_imported">%1$s پریست وارد شد</string>
+    <string name="pro_preset_failed">این JSON خوانده نشد.</string>
+    <string name="pro_tools_title">ابزارها</string>
+    <string name="pro_tools_audio">استخراج صدا</string>
+    <string name="pro_tools_audio_body">ویدیو را به فایل صوتی ۱۲۸ کیلوبیتی تبدیل کن.</string>
+    <string name="pro_tools_gif">ساخت GIF</string>
+    <string name="pro_tools_gif_body">شانزده فریم با پالت و کدگذار LZW اختصاصی.</string>
+    <string name="pro_tools_pdf">عکس‌ها به PDF</string>
+    <string name="pro_tools_pdf_body">یک آلبوم کامل را در یک سند بگذار.</string>
+    <string name="pro_tools_pick_video">انتخاب ویدیو</string>
+    <string name="pro_tools_pick_images">انتخاب عکس</string>
+    <string name="pro_tools_watch">پوشهٔ تحت نظر</string>
+    <string name="pro_tools_watch_body">عکس‌های جدید هر ۳۰ دقیقه در پس‌زمینه فشرده می‌شوند.</string>
+    <string name="pro_tools_running_audio">در حال استخراج صدا…</string>
+    <string name="pro_tools_running_gif">در حال ساخت GIF…</string>
+    <string name="pro_tools_running_pdf">در حال نوشتن PDF…</string>
+    <string name="pro_tools_audio_done">صدا در Downloads/Kuchik ذخیره شد</string>
+    <string name="pro_tools_gif_done">GIF در Downloads/Kuchik ذخیره شد</string>
+    <string name="pro_tools_pdf_done">PDF در Downloads/Kuchik ذخیره شد</string>
+    <string name="pro_tools_failed">انجام نشد؛ فایل دیگری را امتحان کن.</string>
+</resources>

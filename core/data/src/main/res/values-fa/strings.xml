@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_progress">پردازش</string>
+    <string name="channel_done">پایان کار</string>
+    <string name="export_title">فشرده‌سازی ویدیو</string>
+    <string name="exporting">در حال فشرده‌سازی…</string>
+    <string name="eta">حدود %1$s باقی مانده</string>
+    <string name="paused_thermal">دستگاه گرم شده — مکث کردیم و ادامه می‌دهیم</string>
+    <string name="action_cancel">لغو</string>
+    <string name="action_share">اشتراک‌گذاری</string>
+    <string name="action_view">نمایش</string>
+    <string name="export_done_title">آماده شد</string>
+    <string name="export_done_text">%1$s مگابایت کم شد</string>
+    <string name="reason_no_space">فضای کافی نیست</string>
+    <string name="reason_corrupt">فایل خراب یا ناخوانا است</string>
+    <string name="reason_unsupported">این کدک روی این دستگاه پشتیبانی نمی‌شود</string>
+    <string name="reason_low_memory">حافظه برای این فایل کم است</string>
+    <string name="reason_cancelled">لغو شد</string>
+    <string name="reason_thermal">دستگاه گرم شد — مکث کردیم</string>
+    <string name="reason_no_access">فایل در دسترس نیست — دوباره انتخابش کن</string>
+    <string name="reason_unknown">مشکلی پیش آمد</string>
+    <string name="export_done_text_kb">%1$s کیلوبایت کم شد</string>
+    <string name="eta_minutes">%1$s دقیقه و %2$s ثانیه</string>
+    <string name="eta_seconds">%1$s ثانیه</string>
+</resources>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_app_name">کوچیک</string>
+    <string name="home_settings">تنظیمات</string>
+    <string name="home_saved_label">فضای آزادشده</string>
+    <string name="home_active_jobs">%1$s مورد در حال پردازش</string>
+    <string name="home_empty_hint">برای شروع عکس یا ویدیو انتخاب کن. هیچ فایلی از گوشی خارج نمی‌شود.</string>
+    <string name="home_queue_hint">برای دیدن صف پردازش ضربه بزن</string>
+    <string name="home_images_title">کاهش حجم عکس‌ها</string>
+    <string name="home_images_body">فشرده‌سازی گروهی، تبدیل فرمت و تغییر اندازه</string>
+    <string name="home_videos_title">کاهش حجم ویدیوها</string>
+    <string name="home_videos_body">برش، کدگذاری مجدد و تبدیل HDR به SDR</string>
+    <string name="home_pick">انتخاب فایل</string>
+    <string name="home_preset_title">پریست هدف</string>
+    <string name="home_preset_hint">روی هر دستهٔ جدید اعمال می‌شود؛ تنظیم دقیق در صفحهٔ تنظیمات است.</string>
+    <string name="home_reading">در حال خواندن فایل‌ها…</string>
+    <string name="home_skipped">%1$s مورد از قبل کم‌حجم بود و رد شد</string>
+    <string name="preset_high">کیفیت بالا</string>
+    <string name="preset_balanced">متعادل</string>
+    <string name="preset_smallest">نهایت فشرده‌سازی</string>
+    <string name="preset_messenger">پیام‌رسان</string>
+    <string name="preset_email">ایمیل</string>
+    <string name="preset_web">وب</string>
+    <string name="onboarding_1_title">حجم کم، ظاهر همان</string>
+    <string name="onboarding_1_body">کوچیک کم‌ترین کیفیتی را پیدا می‌کند که ظاهر عکس و ویدیو را حفظ می‌کند.</string>
+    <string name="onboarding_2_title">کاملاً آفلاین</string>
+    <string name="onboarding_2_body">این برنامه هیچ دسترسی اینترنتی ندارد؛ رسانه‌ها در همان گالری می‌مانند.</string>
+    <string name="onboarding_3_title">کنترل دست خودت است</string>
+    <string name="onboarding_3_body">فایل اصلی سالم می‌ماند مگر خودت جایگزینی را بخواهی و هر نتیجه قابل مقایسه است.</string>
+    <string name="onboarding_next">بعدی</string>
+    <string name="onboarding_start">شروع</string>
+    <string name="onboarding_skip">رد کردن</string>
+    <string name="home_pro_dashboard">داشبورد</string>
+    <string name="home_pro_tools">ابزارها</string>
+    <string name="home_pro_presets">پریست‌ها</string>
+</resources>

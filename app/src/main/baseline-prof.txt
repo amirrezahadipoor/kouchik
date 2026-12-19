@@ -1,0 +1,10 @@
+Landroidx/compose/runtime/**
+Landroidx/compose/ui/platform/**
+Landroidx/compose/material3/**
+Landroidx/lifecycle/**
+Landroidx/navigation/**
+Lir/kuchik/app/**
+Lir/kuchik/design/**
+Lir/kuchik/core/data/**
+Lir/kuchik/core/model/**
+Lir/kuchik/feature/home/**

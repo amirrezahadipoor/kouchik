@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pro_dash_title">Space saved</string>
+    <string name="pro_dash_saved">Total saved</string>
+    <string name="pro_dash_percent">%1$s%% less than the originals</string>
+    <string name="pro_dash_files">Files</string>
+    <string name="pro_dash_before">Before</string>
+    <string name="pro_dash_after">After</string>
+    <string name="pro_dash_recent">Recent results</string>
+    <string name="pro_dash_empty_title">No results yet</string>
+    <string name="pro_dash_empty_body">Compress a few photos or videos and this dashboard fills up.</string>
+    <string name="pro_presets_title">Custom presets</string>
+    <string name="pro_preset_hint">Preset name</string>
+    <string name="pro_preset_save">Save current settings as preset</string>
+    <string name="pro_preset_delete">Delete</string>
+    <string name="pro_preset_empty_title">No custom presets</string>
+    <string name="pro_preset_empty_body">Save the settings you use most and reuse them in one tap.</string>
+    <string name="pro_preset_share">Share presets</string>
+    <string name="pro_preset_export">Export as JSON</string>
+    <string name="pro_preset_import">Import</string>
+    <string name="pro_preset_import_hint">Paste exported JSON here</string>
+    <string name="pro_preset_imported">%1$s presets imported</string>
+    <string name="pro_preset_failed">That JSON could not be read.</string>
+    <string name="pro_tools_title">Tools</string>
+    <string name="pro_tools_audio">Extract audio</string>
+    <string name="pro_tools_audio_body">Turn a video into a 128 kbps audio file.</string>
+    <string name="pro_tools_gif">Make a GIF</string>
+    <string name="pro_tools_gif_body">Sixteen frames with our own palette and LZW encoder.</string>
+    <string name="pro_tools_pdf">Images to PDF</string>
+    <string name="pro_tools_pdf_body">Put a whole album into one document.</string>
+    <string name="pro_tools_pick_video">Choose a video</string>
+    <string name="pro_tools_pick_images">Choose photos</string>
+    <string name="pro_tools_watch">Watch a folder</string>
+    <string name="pro_tools_watch_body">New photos are compressed in the background every 30 minutes.</string>
+    <string name="pro_tools_running_audio">Extracting audio…</string>
+    <string name="pro_tools_running_gif">Building GIF…</string>
+    <string name="pro_tools_running_pdf">Writing PDF…</string>
+    <string name="pro_tools_audio_done">Audio saved to Downloads/Kuchik</string>
+    <string name="pro_tools_gif_done">GIF saved to Downloads/Kuchik</string>
+    <string name="pro_tools_pdf_done">PDF saved to Downloads/Kuchik</string>
+    <string name="pro_tools_failed">That did not work. Try another file.</string>
+</resources>

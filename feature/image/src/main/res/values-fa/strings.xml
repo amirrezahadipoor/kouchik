@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="image_title">عکس</string>
+    <string name="image_back">بازگشت</string>
+    <string name="image_original">حجم اصلی</string>
+    <string name="image_estimate">تخمین</string>
+    <string name="image_dimensions">ابعاد</string>
+    <string name="image_quality">کیفیت %1$s</string>
+    <string name="image_quality_label">کیفیت</string>
+    <string name="image_estimating">در حال تخمین حجم…</string>
+    <string name="image_compress">حجم این عکس را کم کن</string>
+    <string name="image_error">هنگام خواندن این فایل مشکلی پیش آمد.</string>
+    <string name="image_error_corrupt">این فایل آسیب‌دیده است و قابل خواندن نیست.</string>
+    <string name="preset_high">کیفیت بالا</string>
+    <string name="preset_balanced">متعادل</string>
+    <string name="preset_smallest">نهایت فشرده‌سازی</string>
+    <string name="preset_messenger">پیام‌رسان</string>
+    <string name="preset_email">ایمیل</string>
+    <string name="preset_web">وب</string>
+    <string name="compare_handle">دستگیرهٔ مقایسه</string>
+    <string name="crop_area">ناحیهٔ برش</string>
+    <string name="crop_handle">دستگیرهٔ برش</string>
+    <string name="image_format">فرمت</string>
+    <string name="image_exif">متادیتا</string>
+    <string name="image_watermark">واترمارک</string>
+    <string name="image_watermark_hint">یک متن بنویس</string>
+    <string name="format_jpeg">JPEG</string>
+    <string name="format_webp">WebP</string>
+    <string name="format_webp_lossless">WebP بی‌اتلاف</string>
+    <string name="format_png">PNG</string>
+    <string name="format_heic">HEIC</string>
+    <string name="exif_keep">حفظ کامل</string>
+    <string name="exif_strip_gps">بدون موقعیت</string>
+    <string name="exif_strip_all">حذف کامل</string>
+    <string name="corner_top_start">بالا شروع</string>
+    <string name="corner_top_end">بالا پایان</string>
+    <string name="corner_bottom_start">پایین شروع</string>
+    <string name="corner_bottom_end">پایین پایان</string>
+    <string name="image_missing_title">عکسی انتخاب نشده</string>
+    <string name="image_missing_body">برای شروع از صفحهٔ اصلی یک عکس انتخاب کن.</string>
+</resources>

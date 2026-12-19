@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="queue_title">صف پردازش</string>
+    <string name="queue_settings">تنظیمات</string>
+    <string name="queue_empty_title">چیزی در صف نیست</string>
+    <string name="queue_empty_body">هر فایل فشرده‌شده با حجم قبل و بعد همین‌جا نشان داده می‌شود.</string>
+    <string name="queue_image">عکس</string>
+    <string name="queue_video">ویدیو</string>
+    <string name="queue_waiting">در انتظار ظرفیت خالی</string>
+    <string name="queue_before">قبل</string>
+    <string name="queue_after">بعد</string>
+    <string name="queue_saved">کاهش</string>
+    <string name="queue_retry">دوباره تلاش کن</string>
+    <string name="queue_safer_hint">پریست «نهایت فشرده‌سازی» را امتحان کن یا تعداد کمتری فایل را یک‌جا انتخاب کن.</string>
+    <string name="result_title">تمام شد</string>
+    <string name="result_saved">فضای آزادشده</string>
+    <string name="result_count">%1$s مورد فشرده شد</string>
+    <string name="result_failures">%1$s مورد پردازش نشد</string>
+    <string name="result_before">قبل</string>
+    <string name="result_after">بعد</string>
+    <string name="result_time">زمان کل</string>
+    <string name="result_running">بقیهٔ موارد در حال پردازش است…</string>
+    <string name="result_done">بازگشت به خانه</string>
+    <string name="queue_cancel">لغو</string>
+</resources>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Settings</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_language_system">System</string>
+    <string name="settings_language_fa">Persian</string>
+    <string name="settings_language_en">English</string>
+    <string name="settings_theme">Appearance</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_theme_amoled">AMOLED</string>
+    <string name="settings_dynamic_color">Dynamic colors</string>
+    <string name="settings_persian_digits">Persian digits</string>
+    <string name="settings_pro_mode">Pro mode</string>
+    <string name="settings_pro_mode_body">Unlocks advanced panels, custom presets and extraction tools.</string>
+    <string name="settings_default_preset">Default preset</string>
+    <string name="settings_privacy_title">Private by design</string>
+    <string name="settings_privacy_body">Kuchik has no internet permission, no analytics and no backup. Everything runs on this device.</string>
+    <string name="preset_high">High</string>
+    <string name="preset_balanced">Balanced</string>
+    <string name="preset_smallest">Max compression</string>
+    <string name="preset_messenger">Messenger</string>
+    <string name="preset_email">Email</string>
+    <string name="preset_web">Web</string>
+</resources>

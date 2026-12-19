@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_progress">Processing</string>
+    <string name="channel_done">Finished</string>
+    <string name="export_title">Compressing video</string>
+    <string name="exporting">Compressing…</string>
+    <string name="eta">About %1$s left</string>
+    <string name="paused_thermal">Device is hot — paused, will resume</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_share">Share</string>
+    <string name="action_view">View</string>
+    <string name="export_done_title">Ready</string>
+    <string name="export_done_text">%1$s MB saved</string>
+    <string name="reason_no_space">Not enough free space</string>
+    <string name="reason_corrupt">File is damaged or unreadable</string>
+    <string name="reason_unsupported">This codec is not supported here</string>
+    <string name="reason_low_memory">Memory is low for this file</string>
+    <string name="reason_cancelled">Cancelled</string>
+    <string name="reason_thermal">Device got hot — paused</string>
+    <string name="reason_no_access">File is out of reach — pick it again</string>
+    <string name="reason_unknown">Something went wrong</string>
+    <string name="export_done_text_kb">%1$s KB saved</string>
+    <string name="eta_minutes">%1$s min %2$s s</string>
+    <string name="eta_seconds">%1$s s</string>
+</resources>
