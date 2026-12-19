@@ -10,6 +10,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.assertExists
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
@@ -102,19 +103,31 @@ class UiSmokeTest {
 
     private fun fullPass(mode: ThemeMode, language: AppLanguage = AppLanguage.PERSIAN) {
         var finished = false
+        val phase = androidx.compose.runtime.mutableIntStateOf(0)
         rule.setContent {
             KuchikTheme(mode = mode) {
                 LocalizedContent(language = language) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .verticalScroll(rememberScrollState())
-                            .padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        KuchikHeader(title = "کوچیک", onBack = {})
-                        Onboarding(onDone = { finished = true })
-                        KitchenSink()
+                    if (phase.intValue == 0) {
+                        // Onboarding owns the whole window (it is fillMaxSize), so it must
+                        // not be nested inside a scrollable parent — that would give it
+                        // zero height and the button would be unreachable.
+                        Onboarding(
+                            onDone = {
+                                finished = true
+                                phase.intValue = 1
+                            },
+                        )
+                    } else {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .verticalScroll(rememberScrollState())
+                                .padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            KuchikHeader(title = "کوچیک", onBack = {})
+                            KitchenSink()
+                        }
                     }
                 }
             }
@@ -123,8 +136,6 @@ class UiSmokeTest {
 
         // The onboarding flow is where the reported crash lived: press the primary
         // action until the last page finishes. Any exception fails the test.
-        // nonTransitiveRClass: the app R class has no ids for feature-module strings,
-        // so resolve them by name through the merged resources.
         val next = label("onboarding_next")
         val start = label("onboarding_start")
         repeat(2) {
@@ -134,6 +145,10 @@ class UiSmokeTest {
         rule.onNodeWithText(start).performClick()
         rule.waitForIdle()
         assertTrue("onboarding never reported completion", finished)
+
+        // The kitchen sink is now on screen: it re-rendered every shared component at
+        // this device shape, in this theme, in this language.
+        rule.onNodeWithText("کیفیت بالا").assertExists()
     }
 
     private fun label(name: String): String {
