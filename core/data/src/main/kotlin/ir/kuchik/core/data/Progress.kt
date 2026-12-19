@@ -13,6 +13,13 @@ import ir.kuchik.core.model.JobState
  * updates) and the live map (which the image encoder pushes) - so no screen can
  * disagree with another.
  */
+/**
+ * True while there is something to wait for. A queued job counts: the user pressed
+ * the button and is waiting, even if the worker has not started yet.
+ */
+val Job.isActive: Boolean
+    get() = state is JobState.Queued || state is JobState.Running
+
 object Progress {
 
     /** The fraction of the *active* work that is done, 0..1. */
@@ -24,14 +31,6 @@ object Progress {
     }
 
     fun activeCount(jobs: List<Job>): Int = jobs.count { it.isActive }
-
-    /**
-     * True while there is something to wait for. A job that is queued counts as
-     * active: the user pressed the button and is waiting, even if the worker has
-     * not started yet.
-     */
-    val Job.isActive: Boolean
-        get() = state is JobState.Queued || state is JobState.Running
 
     fun fractionOf(job: Job, live: Map<Long, Float>): Float = when (val state = job.state) {
         is JobState.Running -> (live[job.id] ?: state.p).coerceIn(0f, 1f)

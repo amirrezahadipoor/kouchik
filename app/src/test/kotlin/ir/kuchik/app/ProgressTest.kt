@@ -2,6 +2,7 @@ package ir.kuchik.app
 
 import android.net.Uri
 import ir.kuchik.core.data.Progress
+import ir.kuchik.core.data.isActive
 import ir.kuchik.core.model.Job
 import ir.kuchik.core.model.JobState
 import ir.kuchik.core.model.Params
